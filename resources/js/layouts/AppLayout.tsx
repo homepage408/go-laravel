@@ -30,7 +30,7 @@ const navGroups: { heading: string; items: NavItem[] }[] = [
     {
         heading: 'Operations',
         items: [
-            { label: 'Inventory', href: '#', badge: 'Soon' },
+            { label: 'Inventory', href: '/inventory' },
             { label: 'Procurement', href: '#', badge: 'Soon' },
             { label: 'Sales', href: '#', badge: 'Soon' },
         ],
