@@ -23,8 +23,8 @@ const navGroups: { heading: string; items: NavItem[] }[] = [
         items: [
             { label: 'Products', href: '/products' },
             { label: 'Warehouses', href: '/warehouses' },
-            { label: 'Customers', href: '#', badge: 'Soon' },
-            { label: 'Vendors', href: '#', badge: 'Soon' },
+            { label: 'Customers', href: '/customers' },
+            { label: 'Vendors', href: '/vendors' },
         ],
     },
     {

@@ -10,7 +10,9 @@ import (
 	"go.laravel.com/web"
 
 	authhandler "app/handlers/auth"
+	"app/handlers/customers"
 	"app/handlers/products"
+	"app/handlers/vendors"
 	"app/handlers/warehouses"
 	"app/handlers/welcome"
 )
@@ -34,6 +36,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 		r.Get("/warehouses", warehouses.Index).Name("warehouses.index")
 		r.Post("/warehouses", warehouses.Store).Name("warehouses.store")
 		r.Delete("/warehouses/{id}", warehouses.Destroy).Name("warehouses.destroy")
+
+		r.Get("/customers", customers.Index).Name("customers.index")
+		r.Post("/customers", customers.Store).Name("customers.store")
+		r.Delete("/customers/{id}", customers.Destroy).Name("customers.destroy")
+
+		r.Get("/vendors", vendors.Index).Name("vendors.index")
+		r.Post("/vendors", vendors.Store).Name("vendors.store")
+		r.Delete("/vendors/{id}", vendors.Destroy).Name("vendors.destroy")
 
 		r.Post("/logout", authhandler.Destroy).Name("logout")
 	})
