@@ -12,3 +12,31 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
+
+@keyframes auth-float {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(24px, -18px, 0) scale(1.06);
+    }
+}
+
+@keyframes auth-float-reverse {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-20px, 22px, 0) scale(1.04);
+    }
+}
+
+.animate-auth-float {
+    animation: auth-float 14s ease-in-out infinite;
+}
+
+.animate-auth-float-reverse {
+    animation: auth-float-reverse 18s ease-in-out infinite;
+}

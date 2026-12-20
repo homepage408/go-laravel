@@ -17,6 +17,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Get("/login", authhandler.Show).Name("login")
 	route.Post("/login", authhandler.Store)
+	route.Post("/register", authhandler.RegisterStore).Name("register")
 
 	route.Middleware(auth.Authenticate{}).Group(func(r *routing.Router) {
 		r.Get("/dashboard", func(req *web.Request) *web.Response {
