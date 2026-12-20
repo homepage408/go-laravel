@@ -1,0 +1,95 @@
+package feature_test
+
+import (
+	"net/url"
+	"testing"
+
+	"go.laravel.com/hash"
+	"go.laravel.com/model"
+
+	"app/models"
+	"app/tests"
+)
+
+func TestLoginPageRendersForGuest(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/login").
+		AssertOK().
+		AssertInertia("Auth/Login")
+}
+
+func TestUserCanLoginWithValidCredentials(t *testing.T) {
+	client := tests.New(t)
+
+	password, err := hash.Make(client.Context(), "secret-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	user := models.User{
+		Name:     "Alice",
+		Email:    "alice@example.com",
+		Password: password,
+	}
+	if err := model.Create(client.Context(), &user); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Post("/login", url.Values{
+		"email":    {"alice@example.com"},
+		"password": {"secret-password"},
+	}).AssertRedirect("/dashboard")
+
+	client.Get("/dashboard").AssertOK()
+}
+
+func TestUserCannotLoginWithInvalidPassword(t *testing.T) {
+	client := tests.New(t)
+
+	password, err := hash.Make(client.Context(), "secret-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	user := models.User{
+		Name:     "Bob",
+		Email:    "bob@example.com",
+		Password: password,
+	}
+	if err := model.Create(client.Context(), &user); err != nil {
+		t.Fatal(err)
+	}
+
+	client.From("/login").Post("/login", url.Values{
+		"email":    {"bob@example.com"},
+		"password": {"wrong-password"},
+	}).AssertRedirect("/login")
+
+	client.Get("/dashboard").AssertRedirect("/login")
+}
+
+func TestGuestIsRedirectedFromProtectedRoute(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/dashboard").AssertRedirect("/login")
+}
+
+func TestAuthenticatedUserCanLogout(t *testing.T) {
+	client := tests.New(t)
+
+	user := models.User{
+		Name:     "Charlie",
+		Email:    "charlie@example.com",
+		Password: "hashed-password",
+	}
+	if err := model.Create(client.Context(), &user); err != nil {
+		t.Fatal(err)
+	}
+
+	client.ActingAs(&user).
+		Post("/logout", nil).
+		AssertRedirect("/login")
+
+	client.Get("/dashboard").AssertRedirect("/login")
+}
