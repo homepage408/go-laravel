@@ -3,15 +3,27 @@ package routes
 import (
 	"net/http"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	authhandler "app/handlers/auth"
 	"app/handlers/welcome"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show)
+
+	route.Get("/login", authhandler.Show).Name("login")
+	route.Post("/login", authhandler.Store)
+
+	route.Middleware(auth.Authenticate{}).Group(func(r *routing.Router) {
+		r.Get("/dashboard", func(req *web.Request) *web.Response {
+			return web.Text("Dashboard")
+		}).Name("dashboard")
+		r.Post("/logout", authhandler.Destroy).Name("logout")
+	})
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
