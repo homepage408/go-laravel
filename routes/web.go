@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/inertia"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -21,7 +22,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Middleware(auth.Authenticate{}).Group(func(r *routing.Router) {
 		r.Get("/dashboard", func(req *web.Request) *web.Response {
-			return web.Text("Dashboard")
+			return inertia.Render("Dashboard", nil)
 		}).Name("dashboard")
 		r.Post("/logout", authhandler.Destroy).Name("logout")
 	})
