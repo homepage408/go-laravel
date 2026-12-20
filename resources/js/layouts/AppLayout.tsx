@@ -16,12 +16,12 @@ interface NavItem {
 const navGroups: { heading: string; items: NavItem[] }[] = [
     {
         heading: 'Overview',
-        items: [{ label: 'Dashboard', href: '/dashboard', active: true }],
+        items: [{ label: 'Dashboard', href: '/dashboard' }],
     },
     {
         heading: 'Master Data',
         items: [
-            { label: 'Products', href: '#', badge: 'Soon' },
+            { label: 'Products', href: '/products' },
             { label: 'Warehouses', href: '#', badge: 'Soon' },
             { label: 'Customers', href: '#', badge: 'Soon' },
             { label: 'Vendors', href: '#', badge: 'Soon' },
@@ -46,7 +46,9 @@ const navGroups: { heading: string; items: NavItem[] }[] = [
 ];
 
 export default function AppLayout({ title, children }: AppLayoutProps) {
-    const { auth, name, status } = usePage<SharedProps>().props;
+    const page = usePage<SharedProps>();
+    const { auth, name, status } = page.props;
+    const currentUrl = page.url;
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const handleLogout = () => {
@@ -98,30 +100,37 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                     {group.heading}
                                 </p>
                                 <ul className="space-y-0.5">
-                                    {group.items.map((item) => (
-                                        <li key={item.label}>
-                                            {item.active ? (
-                                                <Link
-                                                    href={item.href}
-                                                    className="flex items-center justify-between rounded-lg bg-stone-900 px-3 py-2 text-sm font-medium text-white transition-colors"
-                                                >
-                                                    <span>{item.label}</span>
-                                                </Link>
-                                            ) : (
-                                                <span
-                                                    aria-disabled="true"
-                                                    className="flex cursor-default items-center justify-between rounded-lg px-3 py-2 text-sm text-stone-400"
-                                                >
-                                                    <span>{item.label}</span>
-                                                    {item.badge && (
-                                                        <span className="text-[10px] font-medium tracking-wide text-stone-400 uppercase">
-                                                            {item.badge}
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            )}
-                                        </li>
-                                    ))}
+                                    {group.items.map((item) => {
+                                        const isActive = item.href !== '#' && currentUrl.startsWith(item.href);
+                                        return (
+                                            <li key={item.label}>
+                                                {item.href !== '#' ? (
+                                                    <Link
+                                                        href={item.href}
+                                                        className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                                                            isActive
+                                                                ? 'bg-stone-900 text-white'
+                                                                : 'text-stone-600 hover:bg-stone-200/60 hover:text-stone-900'
+                                                        }`}
+                                                    >
+                                                        <span>{item.label}</span>
+                                                    </Link>
+                                                ) : (
+                                                    <span
+                                                        aria-disabled="true"
+                                                        className="flex cursor-default items-center justify-between rounded-lg px-3 py-2 text-sm text-stone-400"
+                                                    >
+                                                        <span>{item.label}</span>
+                                                        {item.badge && (
+                                                            <span className="text-[10px] font-medium tracking-wide text-stone-400 uppercase">
+                                                                {item.badge}
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
                                 </ul>
                             </div>
                         ))}

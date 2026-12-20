@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	authhandler "app/handlers/auth"
+	"app/handlers/products"
 	"app/handlers/welcome"
 )
 
@@ -24,6 +25,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 		r.Get("/dashboard", func(req *web.Request) *web.Response {
 			return inertia.Render("Dashboard", nil)
 		}).Name("dashboard")
+
+		r.Get("/products", products.Index).Name("products.index")
+		r.Post("/products", products.Store).Name("products.store")
+		r.Delete("/products/{id}", products.Destroy).Name("products.destroy")
+
 		r.Post("/logout", authhandler.Destroy).Name("logout")
 	})
 
