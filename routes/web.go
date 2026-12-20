@@ -11,6 +11,7 @@ import (
 
 	authhandler "app/handlers/auth"
 	"app/handlers/products"
+	"app/handlers/warehouses"
 	"app/handlers/welcome"
 )
 
@@ -29,6 +30,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 		r.Get("/products", products.Index).Name("products.index")
 		r.Post("/products", products.Store).Name("products.store")
 		r.Delete("/products/{id}", products.Destroy).Name("products.destroy")
+
+		r.Get("/warehouses", warehouses.Index).Name("warehouses.index")
+		r.Post("/warehouses", warehouses.Store).Name("warehouses.store")
+		r.Delete("/warehouses/{id}", warehouses.Destroy).Name("warehouses.destroy")
 
 		r.Post("/logout", authhandler.Destroy).Name("logout")
 	})

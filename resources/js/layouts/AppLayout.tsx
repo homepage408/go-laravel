@@ -22,7 +22,7 @@ const navGroups: { heading: string; items: NavItem[] }[] = [
         heading: 'Master Data',
         items: [
             { label: 'Products', href: '/products' },
-            { label: 'Warehouses', href: '#', badge: 'Soon' },
+            { label: 'Warehouses', href: '/warehouses' },
             { label: 'Customers', href: '#', badge: 'Soon' },
             { label: 'Vendors', href: '#', badge: 'Soon' },
         ],
