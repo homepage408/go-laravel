@@ -18,8 +18,9 @@ interface Balance {
     id: number;
     product_id: number;
     warehouse_id: number;
-    qty_on_hand: number;
-    avg_cost: number;
+    qty_on_hand: string;
+    avg_cost: string;
+    total_value: string;
 }
 
 interface LedgerEntry {
@@ -27,8 +28,9 @@ interface LedgerEntry {
     product_id: number;
     warehouse_id: number;
     reference_type: string;
-    qty_in: number;
-    qty_out: number;
+    qty_in: string;
+    qty_out: string;
+    unit_cost: string;
     notes: string | null;
     created_at: string;
 }
@@ -38,10 +40,19 @@ interface Props {
     entries: LedgerEntry[];
     products: Product[];
     warehouses: Warehouse[];
+    movementKey: string;
 }
 
-export default function InventoryIndex({ balances, entries, products, warehouses }: Props) {
+const formatQty = (value: string) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 4 }).format(Number(value));
+
+const formatIDR = (value: string) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 2 }).format(
+        Number(value),
+    );
+
+export default function InventoryIndex({ balances, entries, products, warehouses, movementKey }: Props) {
     const [showForm, setShowForm] = useState(false);
+    const [direction, setDirection] = useState<'in' | 'out'>('in');
 
     const productMap = new Map(products.map((p) => [p.id, `${p.sku} — ${p.name}`]));
     const warehouseMap = new Map(warehouses.map((w) => [w.id, `${w.code} — ${w.name}`]));
@@ -73,8 +84,10 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                     onSuccess={() => setShowForm(false)}
                     className="mb-10 border-y border-stone-200 py-6"
                 >
-                    {({ processing }) => (
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+                    {({ errors, processing }) => (
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
+                            <input type="hidden" name="idempotency_key" value={movementKey} />
+
                             <div>
                                 <label
                                     htmlFor="product_id"
@@ -95,6 +108,9 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                                         </option>
                                     ))}
                                 </select>
+                                {errors.product_id && (
+                                    <p className="mt-1.5 text-xs text-red-600">{errors.product_id}</p>
+                                )}
                             </div>
 
                             <div>
@@ -117,6 +133,9 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                                         </option>
                                     ))}
                                 </select>
+                                {errors.warehouse_id && (
+                                    <p className="mt-1.5 text-xs text-red-600">{errors.warehouse_id}</p>
+                                )}
                             </div>
 
                             <div>
@@ -129,12 +148,14 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                                 <select
                                     id="direction"
                                     name="direction"
-                                    defaultValue="in"
+                                    value={direction}
+                                    onChange={(e) => setDirection(e.target.value as 'in' | 'out')}
                                     className="mt-1.5 w-full border-0 border-b border-stone-300 bg-transparent px-0 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none focus:ring-0"
                                 >
                                     <option value="in">Stock In (+)</option>
                                     <option value="out">Stock Out (-)</option>
                                 </select>
+                                {errors.direction && <p className="mt-1.5 text-xs text-red-600">{errors.direction}</p>}
                             </div>
 
                             <div>
@@ -148,13 +169,37 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                                     id="qty"
                                     name="qty"
                                     type="number"
-                                    step="0.01"
-                                    min="0.01"
+                                    step="0.0001"
+                                    min="0.0001"
                                     required
                                     defaultValue="1"
                                     className="mt-1.5 w-full border-0 border-b border-stone-300 bg-transparent px-0 py-2 text-sm text-stone-900 tabular-nums focus:border-stone-900 focus:outline-none focus:ring-0"
                                 />
+                                {errors.qty && <p className="mt-1.5 text-xs text-red-600">{errors.qty}</p>}
                             </div>
+
+                            {direction === 'in' && (
+                                <div>
+                                    <label
+                                        htmlFor="unit_cost"
+                                        className="block text-xs font-medium tracking-wide text-stone-500 uppercase"
+                                    >
+                                        Unit cost (IDR)
+                                    </label>
+                                    <input
+                                        id="unit_cost"
+                                        name="unit_cost"
+                                        type="number"
+                                        step="0.01"
+                                        min="0"
+                                        required
+                                        className="mt-1.5 w-full border-0 border-b border-stone-300 bg-transparent px-0 py-2 text-sm text-stone-900 tabular-nums focus:border-stone-900 focus:outline-none focus:ring-0"
+                                    />
+                                    {errors.unit_cost && (
+                                        <p className="mt-1.5 text-xs text-red-600">{errors.unit_cost}</p>
+                                    )}
+                                </div>
+                            )}
 
                             <div>
                                 <label
@@ -172,7 +217,7 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                                 />
                             </div>
 
-                            <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-5">
+                            <div className="flex items-end gap-3 sm:col-span-2 lg:col-span-6">
                                 <button
                                     type="submit"
                                     disabled={processing || products.length === 0 || warehouses.length === 0}
@@ -202,13 +247,15 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                             <tr className="border-b border-stone-200/80 text-xs font-medium tracking-wide text-stone-500 uppercase">
                                 <th className="py-3 pr-4">Product</th>
                                 <th className="py-3 pr-4">Warehouse</th>
-                                <th className="py-3 text-right">On Hand</th>
+                                <th className="py-3 pr-4 text-right">On Hand</th>
+                                <th className="py-3 pr-4 text-right">Average Cost</th>
+                                <th className="py-3 text-right">Stock Value</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-stone-200/80">
                             {balances.length === 0 ? (
                                 <tr>
-                                    <td colSpan={3} className="py-10 text-center text-sm text-stone-400">
+                                    <td colSpan={5} className="py-10 text-center text-sm text-stone-400">
                                         No stock balances yet. Record your first movement above.
                                     </td>
                                 </tr>
@@ -221,8 +268,14 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                                         <td className="py-3 pr-4 text-xs text-stone-500">
                                             {warehouseMap.get(b.warehouse_id) ?? `#${b.warehouse_id}`}
                                         </td>
-                                        <td className="py-3 text-right font-medium text-stone-900 tabular-nums">
-                                            {b.qty_on_hand}
+                                        <td className="py-3 pr-4 text-right font-medium text-stone-900 tabular-nums">
+                                            {formatQty(b.qty_on_hand)}
+                                        </td>
+                                        <td className="py-3 pr-4 text-right text-stone-600 tabular-nums">
+                                            {formatIDR(b.avg_cost)}
+                                        </td>
+                                        <td className="py-3 text-right text-stone-900 tabular-nums">
+                                            {formatIDR(b.total_value)}
                                         </td>
                                     </tr>
                                 ))
@@ -267,10 +320,10 @@ export default function InventoryIndex({ balances, entries, products, warehouses
                                             {e.reference_type}
                                         </td>
                                         <td className="py-3 pr-4 text-right text-emerald-700 tabular-nums">
-                                            {e.qty_in > 0 ? `+${e.qty_in}` : '—'}
+                                            {Number(e.qty_in) > 0 ? `+${formatQty(e.qty_in)}` : '—'}
                                         </td>
                                         <td className="py-3 pr-4 text-right text-red-700 tabular-nums">
-                                            {e.qty_out > 0 ? `-${e.qty_out}` : '—'}
+                                            {Number(e.qty_out) > 0 ? `-${formatQty(e.qty_out)}` : '—'}
                                         </td>
                                         <td className="py-3 text-xs text-stone-500">{e.notes || '—'}</td>
                                     </tr>

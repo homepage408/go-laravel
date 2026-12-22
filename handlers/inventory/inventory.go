@@ -1,35 +1,41 @@
 package inventory
 
 import (
+	"crypto/rand"
+	"errors"
 	"fmt"
 	"strings"
-	"time"
 
-	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/numeric"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
 type MovementForm struct {
-	ProductID   int64   `json:"product_id"`
-	WarehouseID int64   `json:"warehouse_id"`
-	Direction   string  `json:"direction"` // "in" or "out"
-	Qty         float64 `json:"qty"`
-	UnitCost    float64 `json:"unit_cost"`
-	Notes       string  `json:"notes"`
+	IdempotencyKey string           `json:"idempotency_key"`
+	ProductID      int64            `json:"product_id"`
+	WarehouseID    int64            `json:"warehouse_id"`
+	Direction      string           `json:"direction"`
+	Qty            numeric.Decimal  `json:"qty"`
+	UnitCost       *numeric.Decimal `json:"unit_cost"`
+	Notes          string           `json:"notes"`
 }
 
 func (f *MovementForm) Rules() validation.Rules {
 	return validation.For(f,
+		rule.Field(&f.IdempotencyKey, rule.Required, rule.Max(64)),
 		rule.Field(&f.ProductID, rule.Required),
 		rule.Field(&f.WarehouseID, rule.Required),
-		rule.Field(&f.Direction, rule.Required),
-		rule.Field(&f.Qty, rule.Required),
+		rule.Field(&f.Direction, rule.Required, rule.In("in", "out")),
+		rule.Field(&f.Qty, rule.Required, rule.DecimalBetween(0, 4), rule.Min(0.0001), rule.Max(1_000_000_000)),
+		rule.Field(&f.UnitCost, rule.DecimalBetween(0, 6), rule.Min(0), rule.Max(100_000_000_000)),
+		rule.Field(&f.Notes, rule.Max(255)),
 	)
 }
 
@@ -81,10 +87,11 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Inventory/Index", map[string]any{
-		"balances":   balances,
-		"entries":    entries,
-		"products":   products,
-		"warehouses": warehouses,
+		"balances":    balances,
+		"entries":     entries,
+		"products":    products,
+		"warehouses":  warehouses,
+		"movementKey": rand.Text(),
 	})
 }
 
@@ -94,8 +101,8 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if form.Qty <= 0 {
-		return web.RedirectRoute("inventory.index").With("status", "Quantity must be greater than zero.")
+	if form.Direction == "in" && form.UnitCost == nil {
+		return web.Invalid("unit_cost", "The unit cost is required for incoming stock.")
 	}
 
 	companyID, err := defaultCompanyID(r)
@@ -103,55 +110,51 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	var qtyIn, qtyOut float64
-	if form.Direction == "out" {
-		qtyOut = form.Qty
-	} else {
-		qtyIn = form.Qty
-	}
-
-	var userID *int64
-	if user := models.CurrentUser(r); user != nil {
-		userID = &user.ID
-	}
-
-	var notes *string
-	if trimmed := strings.TrimSpace(form.Notes); trimmed != "" {
-		notes = &trimmed
-	}
-
-	idempotencyKey := fmt.Sprintf("manual:%d:%d:%d:%d", companyID, form.ProductID, form.WarehouseID, time.Now().UnixNano())
-
-	conn := db.From(r)
-	delta := qtyIn - qtyOut
-
-	// Upsert stock balance atomically; reject negative stock on outbound movements.
-	if _, err := conn.Exec(r, `
-		INSERT INTO stock_balances (company_id, product_id, warehouse_id, qty_on_hand, avg_cost, created_at, updated_at)
-		VALUES ($1, $2, $3, $4, $5, NOW(), NOW())
-		ON CONFLICT (company_id, product_id, warehouse_id)
-		DO UPDATE SET qty_on_hand = stock_balances.qty_on_hand + EXCLUDED.qty_on_hand,
-		              updated_at = NOW()
-	`, companyID, form.ProductID, form.WarehouseID, delta, form.UnitCost); err != nil {
+	productExists, err := model.Query[models.Product]().
+		WhereEq("id", form.ProductID).
+		WhereEq("company_id", companyID).
+		Exists(r)
+	if err != nil {
 		return web.Fail(err)
 	}
+	if !productExists {
+		return web.Invalid("product_id", "The selected product is invalid.")
+	}
 
-	entry := models.StockLedgerEntry{
+	warehouseExists, err := model.Query[models.Warehouse]().
+		WhereEq("id", form.WarehouseID).
+		WhereEq("company_id", companyID).
+		Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !warehouseExists {
+		return web.Invalid("warehouse_id", "The selected warehouse is invalid.")
+	}
+
+	movement := actions.StockMovement{
 		CompanyID:      companyID,
 		ProductID:      form.ProductID,
 		WarehouseID:    form.WarehouseID,
 		ReferenceType:  "manual",
-		ReferenceID:    0,
-		IdempotencyKey: idempotencyKey,
-		QtyIn:          qtyIn,
-		QtyOut:         qtyOut,
-		UnitCost:       form.UnitCost,
-		Notes:          notes,
-		CreatedBy:      userID,
-		CreatedAt:      time.Now().UTC(),
+		IdempotencyKey: fmt.Sprintf("manual:%d:%s", companyID, form.IdempotencyKey),
+		CreatedBy:      &models.CurrentUser(r).ID,
+	}
+	if form.Direction == "in" {
+		movement.QtyIn = form.Qty
+		movement.UnitCost = *form.UnitCost
+	} else {
+		movement.QtyOut = form.Qty
+	}
+	if notes := strings.TrimSpace(form.Notes); notes != "" {
+		movement.Notes = &notes
 	}
 
-	if err := model.Create(r, &entry); err != nil {
+	err = actions.PostStockMovement(r, movement)
+	if errors.Is(err, actions.ErrInsufficientStock) {
+		return web.Invalid("qty", "The quantity exceeds the stock on hand.")
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 

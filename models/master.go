@@ -27,7 +27,7 @@ type Product struct {
 	ID                int64     `json:"id"`
 	CompanyID         int64     `json:"company_id"`
 	ProductCategoryID *int64    `json:"product_category_id"`
-	UOMID             int64     `json:"uom_id"`
+	UOMID             int64     `json:"uom_id" db:"uom_id"`
 	SKU               string    `json:"sku"`
 	Name              string    `json:"name"`
 	Description       *string   `json:"description"`
