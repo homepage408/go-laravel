@@ -49,7 +49,7 @@ Load **only** the reference guides relevant to the task:
 - Inspect the rendered UI (browser/dev server/E2E) when appropriate and feasible; verify compatibility with the actual backend contract.
 
 ### Phase 6: Documentation & Handover
-- Update target project documentation or `docs/project-context/` when architectural or technical decisions change (do not duplicate authoritative docs).
+- Update target project documentation or `docs/project-context/frontend/` when architectural or technical decisions change (do not duplicate authoritative docs).
 - Report completed work, affected files, exact verification commands and outcomes, unverified paths, and any known limitations or backend follow-ups.
 
 ## Reference & Template Guide
@@ -58,7 +58,7 @@ Read **only** the files needed for the current task:
 
 | When the task involves... | Read |
 | :--- | :--- |
-| Onboarding an unfamiliar/legacy repo, detecting architecture, FE/BE boundaries, or managing target `docs/project-context/` | [references/project-discovery-and-context.md](references/project-discovery-and-context.md) |
+| Onboarding an unfamiliar/legacy repo, detecting architecture, FE/BE boundaries, or managing target `docs/project-context/frontend/` | [references/project-discovery-and-context.md](references/project-discovery-and-context.md) |
 | Designing pages/components, visual hierarchy, anti-AI-slop rules, motion, responsive behavior, or contextual SEO | [references/design-and-ux.md](references/design-and-ux.md) |
 | Component boundaries, state, forms, routing, bundle/rendering performance, or monolith vs hybrid vs SPA patterns | [references/frontend-architecture.md](references/frontend-architecture.md) |
 | Auth/session/token storage trade-offs, XSS/CSRF/CSP/CORS/redirects, uploads, env var exposure, or permission UI | [references/security.md](references/security.md) |
@@ -66,4 +66,4 @@ Read **only** the files needed for the current task:
 | Semantic HTML, WCAG compliance, keyboard navigation, focus management, ARIA, forms, or screen readers | [references/accessibility.md](references/accessibility.md) |
 | Selecting tests (unit/component/E2E/a11y/security), inspecting UI, and writing accurate handovers | [references/testing-and-handover.md](references/testing-and-handover.md) |
 | Creating a plan in `docs/plan-fe/YYYY-MM-DD-<task-slug>.md` in the target repo | [templates/plan-fe.md](templates/plan-fe.md) |
-| Creating/updating `docs/project-context/*.md` in the target repo | [templates/project-context/](templates/project-context/) |
+| Creating/updating `docs/project-context/frontend/*.md` in the target repo | [templates/project-context/](templates/project-context/) |

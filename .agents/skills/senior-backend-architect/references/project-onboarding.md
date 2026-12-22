@@ -35,12 +35,12 @@ Always separate discovery findings into three explicit buckets before proposing 
 - **Reasonable Assumptions**: Inferred from conventions, naming, or partial context—flag clearly as unverified until confirmed.
 - **Unknowns**: Runtime behaviors, production data states, external webhook contracts, or undocumented business rules requiring user input or further inspection.
 
-## 4. Conditional `docs/project-context/` Documentation
+## 4. Conditional `docs/project-context/backend/` Documentation
 
-Create or update `docs/project-context/` **inside the target project's repository** (never inside the skill directory) using the templates in `templates/project-context/`:
+Create or update `docs/project-context/backend/` **inside the target project's repository** (never inside the skill directory) using the templates in `templates/project-context/`:
 
 ```text
-docs/project-context/
+docs/project-context/backend/
 ├── project-overview.md
 ├── architecture.md
 ├── implementation-status.md
@@ -56,12 +56,12 @@ docs/project-context/
   - Performing a small, localized bugfix or single-file change.
   - The repository already maintains equivalent up-to-date architecture/status documentation elsewhere (in that case, update the existing docs if appropriate instead of duplicating them).
 
-### Rules for `docs/project-context/`
+### Rules for `docs/project-context/backend/`
 1. Ground every statement in verified evidence from the current repository; cite key file paths or modules.
 2. Mark assumptions and open questions explicitly rather than guessing.
 3. Describe responsibilities and data flows concisely; avoid pasting large blocks of source code.
 4. Keep them synchronized when relevant architecture or status changes.
-5. **Code over docs**: If `docs/project-context/` contradicts the actual code, treat the code as authoritative and fix the documentation.
+5. **Code over docs**: If `docs/project-context/backend/` contradicts the actual code, treat the code as authoritative and fix the documentation.
 
 ## 5. Starting a Brand-New Backend Project
 

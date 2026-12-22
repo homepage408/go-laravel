@@ -1,6 +1,6 @@
 # Frontend Architecture & Conventions
 
-> **Usage**: Copy this template to `docs/project-context/architecture.md` in the **target project repository** when persistent architectural context helps ongoing frontend work. Base all statements on verified code; if docs contradict code, code is authoritative.
+> **Usage**: Copy this template to `docs/project-context/frontend/architecture.md` in the **target project repository** when persistent architectural context helps ongoing frontend work. Base all statements on verified code; if docs contradict code, code is authoritative.
 
 - **Last Verified Against Commit / Date**: `<commit-sha or YYYY-MM-DD>`
 - **Architecture Pattern**: `<Fullstack Monolith / Hybrid SSR / Separate SPA>`

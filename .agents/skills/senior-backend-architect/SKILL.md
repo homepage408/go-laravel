@@ -23,7 +23,7 @@ This skill is **framework-agnostic**. Do not assume a specific language, framewo
 ### 1. Discovery & Onboarding (Proportional to Task)
 - **Focused task**: Inspect only the entry points, handlers, services, models, config, and tests relevant to the request.
 - **Unfamiliar, inherited, or broad task**: Read [references/project-onboarding.md](references/project-onboarding.md) to trace architecture, conventions, existing utilities (avoid reimplementing what exists), and gaps.
-- **Project-context documents**: When working across multiple sessions or on a complex/undocumented codebase, conditionally create or update `docs/project-context/` inside the **target project** using [templates/project-context/](templates/project-context/). Skip this for small, self-contained edits.
+- **Project-context documents**: When working across multiple sessions or on a complex/undocumented codebase, conditionally create or update `docs/project-context/backend/` inside the **target project** using [templates/project-context/](templates/project-context/). Skip this for small, self-contained edits.
 
 ### 2. Task Continuation Assessment
 When modifying an existing codebase:
@@ -62,4 +62,4 @@ Read **only** the files relevant to the current task:
 | Selecting risk-based tests, verifying migrations/auth/concurrency, and reporting verification results | [references/testing-and-verification.md](references/testing-and-verification.md) |
 | Updating project docs/changelogs and writing the final engineering handover | [references/handover-and-documentation.md](references/handover-and-documentation.md) |
 | Writing a `docs/plan-be/YYYY-MM-DD-<task-slug>.md` plan in the target project | [templates/plan-be.md](templates/plan-be.md) |
-| Creating/updating `docs/project-context/*.md` in the target project | [templates/project-context/project-overview.md](templates/project-context/project-overview.md), [architecture.md](templates/project-context/architecture.md), [implementation-status.md](templates/project-context/implementation-status.md), [technical-debt.md](templates/project-context/technical-debt.md) |
+| Creating/updating `docs/project-context/backend/*.md` in the target project | [templates/project-context/project-overview.md](templates/project-context/project-overview.md), [architecture.md](templates/project-context/architecture.md), [implementation-status.md](templates/project-context/implementation-status.md), [technical-debt.md](templates/project-context/technical-debt.md) |

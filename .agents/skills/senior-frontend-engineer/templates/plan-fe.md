@@ -5,7 +5,7 @@
 - **Date**: `<YYYY-MM-DD>`
 - **Status**: `<Draft / Approved / In Progress / Completed>`
 - **Architecture Mode**: `<Fullstack Monolith / Hybrid SSR / Separate SPA>`
-- **Related Context**: `<links to docs/project-context/ or relevant files>`
+- **Related Context**: `<links to docs/project-context/frontend/ or relevant files>`
 
 ## 1. Goal & Scope
 

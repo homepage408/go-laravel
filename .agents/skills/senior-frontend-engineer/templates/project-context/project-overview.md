@@ -1,6 +1,6 @@
 # Frontend Project Overview
 
-> **Usage**: Copy this template to `docs/project-context/project-overview.md` in the **target project repository** when persistent context is helpful (skip if equivalent docs already exist). Replace placeholders strictly with verified facts from the repository, and mark assumptions/unknowns explicitly.
+> **Usage**: Copy this template to `docs/project-context/frontend/project-overview.md` in the **target project repository** when persistent context is helpful (skip if equivalent docs already exist). Replace placeholders strictly with verified facts from the repository, and mark assumptions/unknowns explicitly.
 
 - **Last Verified Against Commit / Date**: `<commit-sha or YYYY-MM-DD>`
 - **Architecture Mode**: `<Fullstack Monolith / Hybrid SSR / Separate Frontend + External Backend>`

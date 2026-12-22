@@ -1,6 +1,6 @@
 # Frontend Implementation Status
 
-> **Usage**: Copy this template to `docs/project-context/implementation-status.md` in the **target project repository** for multi-session or inherited projects. Reflect only verified code state; avoid pasting source code.
+> **Usage**: Copy this template to `docs/project-context/frontend/implementation-status.md` in the **target project repository** for multi-session or inherited projects. Reflect only verified code state; avoid pasting source code.
 
 - **Last Verified Against Commit / Date**: `<commit-sha or YYYY-MM-DD>`
 

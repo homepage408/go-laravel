@@ -1,6 +1,6 @@
 # Frontend Technical Debt, Risks, and Backend Dependencies
 
-> **Usage**: Copy this template to `docs/project-context/technical-debt.md` in the **target project repository** to track verified frontend risks, accessibility/performance gaps, and required backend security or contract fixes.
+> **Usage**: Copy this template to `docs/project-context/frontend/technical-debt.md` in the **target project repository** to track verified frontend risks, accessibility/performance gaps, and required backend security or contract fixes.
 
 - **Last Verified Against Commit / Date**: `<commit-sha or YYYY-MM-DD>`
 

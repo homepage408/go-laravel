@@ -4,7 +4,7 @@
 
 - **Date**: `<YYYY-MM-DD>`
 - **Status**: `<Draft / Approved / In Progress / Completed>`
-- **Related Context**: `<links to docs/project-context/ or relevant files>`
+- **Related Context**: `<links to docs/project-context/backend/ or relevant files>`
 
 ## 1. Goal & Scope
 
