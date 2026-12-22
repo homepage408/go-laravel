@@ -37,7 +37,7 @@ Before declaring work complete, verify the relevant items for the change:
 
 ### When to Update Project Docs
 - Update `docs/plan-fe/YYYY-MM-DD-<task-slug>.md` (if created) to check off completed items and note deviations.
-- Update `docs/project-context/` or existing project docs when conventions, design tokens, API contracts, auth decisions, or known limitations changed—skip for trivial bugfixes.
+- Update `docs/project-context/frontend/` or existing project docs when conventions, design tokens, API contracts, auth decisions, or known limitations changed—skip for trivial bugfixes.
 
 ### Handover Summary Structure
 1. **Summary of Changes**: Concise bullets of what was implemented, fixed, or analyzed and why.

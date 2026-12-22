@@ -10,7 +10,7 @@ When meaningful changes occur, check and update as applicable:
 - **Target repo docs / README / API specs**: New or changed endpoints, request/response contracts, error codes, or behavioral guarantees.
 - **Environment & config docs** (e.g., `.env.example`, deployment notes): New env vars, secrets, feature flags, external webhook URLs, or migration commands required before/after deploy.
 - **`docs/plan-be/YYYY-MM-DD-<task-slug>.md`**: Mark completed checklist items, record deviations from the original plan, and note deferred items.
-- **`docs/project-context/`** (if present in the target repository): Update `architecture.md`, `implementation-status.md`, or `technical-debt.md` to reflect new modules, resolved gaps, or newly introduced debt.
+- **`docs/project-context/backend/`** (if present in the target repository): Update `architecture.md`, `implementation-status.md`, or `technical-debt.md` to reflect new modules, resolved gaps, or newly introduced debt.
 - **Changelog / release notes** (if the repository maintains one): Summarize what changed, why it changed, breaking changes, and migration/config steps.
 
 ## 2. What to Record for Meaningful Changes

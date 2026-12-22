@@ -49,7 +49,7 @@ Always distinguish three responsibility scopes:
 
 Keep **reusable skill instructions** strictly separated from **project-specific context**:
 - **Never** store application-specific notes, routes, schemas, or a permanent `project-context/` folder inside this skill directory.
-- Maintain project-specific context inside the **target repository** (e.g., `docs/project-context/` or the repo's existing documentation location).
+- Maintain project-specific context inside the **target repository** (e.g., `docs/project-context/frontend/` or the repo's existing documentation location).
 - **Do not duplicate** information that already lives in authoritative project docs (e.g., an up-to-date OpenAPI spec, `README.md`, or existing architecture doc)—link or reference it instead.
 
 ### When to Create or Update Target Project Context

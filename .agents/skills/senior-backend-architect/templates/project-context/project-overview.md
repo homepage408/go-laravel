@@ -1,6 +1,6 @@
 # Project Overview
 
-> **Usage**: Copy this template to `docs/project-context/project-overview.md` in the **target project repository** when persistent context is helpful. Replace placeholders strictly with verified facts from the codebase, and mark assumptions/unknowns explicitly.
+> **Usage**: Copy this template to `docs/project-context/backend/project-overview.md` in the **target project repository** when persistent context is helpful. Replace placeholders strictly with verified facts from the codebase, and mark assumptions/unknowns explicitly.
 
 - **Last Verified Against Commit / Date**: `<commit-sha or YYYY-MM-DD>`
 - **Primary Purpose**: `<1-2 sentence summary of what the backend service(s) do>`

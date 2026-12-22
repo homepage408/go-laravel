@@ -1,6 +1,6 @@
 # Architecture
 
-> **Usage**: Copy this template to `docs/project-context/architecture.md` in the **target project repository** when persistent architectural context helps ongoing work. Base all statements on observed code paths; never treat this file as more authoritative than the actual code.
+> **Usage**: Copy this template to `docs/project-context/backend/architecture.md` in the **target project repository** when persistent architectural context helps ongoing work. Base all statements on observed code paths; never treat this file as more authoritative than the actual code.
 
 - **Last Verified Against Commit / Date**: `<commit-sha or YYYY-MM-DD>`
 - **Architectural Style**: `<e.g., modular monolith, layered MVC, vertical slices, microservices>`

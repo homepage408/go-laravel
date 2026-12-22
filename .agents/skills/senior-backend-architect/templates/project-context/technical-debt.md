@@ -1,6 +1,6 @@
 # Technical Debt & Risks
 
-> **Usage**: Copy this template to `docs/project-context/technical-debt.md` in the **target project repository** to track concrete backend risks discovered during onboarding or feature work. Only log verified issues or clearly labeled suspected risks.
+> **Usage**: Copy this template to `docs/project-context/backend/technical-debt.md` in the **target project repository** to track concrete backend risks discovered during onboarding or feature work. Only log verified issues or clearly labeled suspected risks.
 
 - **Last Verified Against Commit / Date**: `<commit-sha or YYYY-MM-DD>`
 
