@@ -3,6 +3,7 @@ package models
 import (
 	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/numeric"
 )
 
@@ -22,6 +23,11 @@ type StockLedgerEntry struct {
 	Notes          *string         `json:"notes"`
 	CreatedBy      *int64          `json:"created_by"`
 	CreatedAt      time.Time       `json:"created_at"`
+	DocumentID     *int64          `json:"document_id"`
+	EntryDate      date.Date       `json:"entry_date"`
+	Value          numeric.Decimal `json:"value"`
+	BalanceQty     numeric.Decimal `json:"balance_qty"`
+	BalanceValue   numeric.Decimal `json:"balance_value"`
 }
 
 type StockBalance struct {
@@ -32,31 +38,7 @@ type StockBalance struct {
 	QtyOnHand   numeric.Decimal `json:"qty_on_hand"`
 	AvgCost     numeric.Decimal `json:"avg_cost"`
 	TotalValue  numeric.Decimal `json:"total_value"`
+	QtyReserved numeric.Decimal `json:"qty_reserved"`
 	CreatedAt   time.Time       `json:"created_at"`
 	UpdatedAt   time.Time       `json:"updated_at"`
-}
-
-type StockAdjustment struct {
-	ID          int64     `json:"id"`
-	CompanyID   int64     `json:"company_id"`
-	WarehouseID int64     `json:"warehouse_id"`
-	Number      string    `json:"number"`
-	Status      string    `json:"status"`
-	Reason      *string   `json:"reason"`
-	CreatedBy   *int64    `json:"created_by"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
-}
-
-type StockTransfer struct {
-	ID              int64     `json:"id"`
-	CompanyID       int64     `json:"company_id"`
-	FromWarehouseID int64     `json:"from_warehouse_id"`
-	ToWarehouseID   int64     `json:"to_warehouse_id"`
-	Number          string    `json:"number"`
-	Status          string    `json:"status"`
-	Notes           *string   `json:"notes"`
-	CreatedBy       *int64    `json:"created_by"`
-	CreatedAt       time.Time `json:"created_at"`
-	UpdatedAt       time.Time `json:"updated_at"`
 }

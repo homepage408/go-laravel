@@ -12,4 +12,5 @@ var All = []db.Migration{
 	{Name: "2026_12_21_000004_create_procurement_sales_tables", Run: createProcurementSalesTables},
 	{Name: "2026_12_21_000005_create_finance_tables", Run: createFinanceTables},
 	{Name: "2026_12_23_000001_add_valuation_to_stock_tables", Run: addValuationToStockTables},
+	{Name: "2026_12_29_000001_create_document_tables", Run: createDocumentTables},
 }

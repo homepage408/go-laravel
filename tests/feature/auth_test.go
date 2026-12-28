@@ -14,6 +14,7 @@ import (
 )
 
 func TestLoginPageRendersForGuest(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t)
 
 	client.Get("/login").
@@ -22,6 +23,7 @@ func TestLoginPageRendersForGuest(t *testing.T) {
 }
 
 func TestUserCanLoginWithValidCredentials(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t).Seed("erp")
 
 	password, err := hash.Make(client.Context(), "secret-password")
@@ -43,10 +45,14 @@ func TestUserCanLoginWithValidCredentials(t *testing.T) {
 		"password": {"secret-password"},
 	}).AssertRedirect("/dashboard")
 
-	client.Get("/dashboard").AssertOK()
+	client.Get("/dashboard").AssertForbidden().AssertInertia("NoAccess")
+
+	client.Command("user:grant alice@example.com super-admin").AssertSuccessful()
+	client.Get("/dashboard").AssertOK().AssertInertia("Dashboard")
 }
 
 func TestUserCannotLoginWithInvalidPassword(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t)
 
 	password, err := hash.Make(client.Context(), "secret-password")
@@ -72,6 +78,7 @@ func TestUserCannotLoginWithInvalidPassword(t *testing.T) {
 }
 
 func TestLoginIsThrottledAfterFiveFailedAttempts(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t)
 
 	password, err := hash.Make(client.Context(), "secret-password")
@@ -99,12 +106,14 @@ func TestLoginIsThrottledAfterFiveFailedAttempts(t *testing.T) {
 }
 
 func TestGuestIsRedirectedFromProtectedRoute(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t)
 
 	client.Get("/dashboard").AssertRedirect("/login")
 }
 
 func TestAuthenticatedUserCanLogout(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t)
 
 	user := models.User{

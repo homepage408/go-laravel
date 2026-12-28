@@ -13,6 +13,7 @@ import (
 )
 
 func TestThePublicCannotRegister(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t)
 
 	client.Post("/register", url.Values{
@@ -26,6 +27,7 @@ func TestThePublicCannotRegister(t *testing.T) {
 }
 
 func TestAnAdministratorCanCreateAUserWhoSignsIn(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t)
 
 	client.Command("user:create",
@@ -41,6 +43,7 @@ func TestAnAdministratorCanCreateAUserWhoSignsIn(t *testing.T) {
 }
 
 func TestAUserIsNotCreatedTwice(t *testing.T) {
+	t.Parallel()
 	client := tests.New(t)
 	client.Create(factories.User, func(user *models.User) { user.Email = "alice@example.com" })
 

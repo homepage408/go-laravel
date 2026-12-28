@@ -51,14 +51,16 @@ func Options() laravel.Options {
 		Listeners: listeners.All,
 		Jobs:      jobs.All,
 
+		Users:    []laravel.UserProvider{laravel.Users[models.User](models.Users{})},
 		Services: laravel.BuildServices(services.New),
 	}
 }
 
 func share(r *web.Request) (inertia.Props, error) {
 	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
+		"name":    config.From(r).App.Name,
+		"status":  r.Session().Get("status"),
+		"problem": r.Session().Get("problem"),
 		"auth": inertia.Props{
 			"user": models.CurrentUser(r),
 		},
