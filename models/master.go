@@ -1,6 +1,10 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/numeric"
+)
 
 type UOM struct {
 	ID        int64     `json:"id"`
@@ -24,19 +28,19 @@ type ProductCategory struct {
 }
 
 type Product struct {
-	ID                int64     `json:"id"`
-	CompanyID         int64     `json:"company_id"`
-	ProductCategoryID *int64    `json:"product_category_id"`
-	UOMID             int64     `json:"uom_id" db:"uom_id"`
-	SKU               string    `json:"sku"`
-	Name              string    `json:"name"`
-	Description       *string   `json:"description"`
-	StandardCost      float64   `json:"standard_cost"`
-	SellingPrice      float64   `json:"selling_price"`
-	TrackBatch        bool      `json:"track_batch"`
-	IsActive          bool      `json:"is_active"`
-	CreatedAt         time.Time `json:"created_at"`
-	UpdatedAt         time.Time `json:"updated_at"`
+	ID                int64           `json:"id"`
+	CompanyID         int64           `json:"company_id"`
+	ProductCategoryID *int64          `json:"product_category_id"`
+	UOMID             int64           `json:"uom_id" db:"uom_id"`
+	SKU               string          `json:"sku"`
+	Name              string          `json:"name"`
+	Description       *string         `json:"description"`
+	StandardCost      numeric.Decimal `json:"standard_cost"`
+	SellingPrice      numeric.Decimal `json:"selling_price"`
+	TrackBatch        bool            `json:"track_batch"`
+	IsActive          bool            `json:"is_active"`
+	CreatedAt         time.Time       `json:"created_at"`
+	UpdatedAt         time.Time       `json:"updated_at"`
 }
 
 type Warehouse struct {
@@ -52,17 +56,17 @@ type Warehouse struct {
 }
 
 type Customer struct {
-	ID          int64     `json:"id"`
-	CompanyID   int64     `json:"company_id"`
-	Code        string    `json:"code"`
-	Name        string    `json:"name"`
-	Email       *string   `json:"email"`
-	Phone       *string   `json:"phone"`
-	Address     *string   `json:"address"`
-	CreditLimit float64   `json:"credit_limit"`
-	IsActive    bool      `json:"is_active"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID          int64           `json:"id"`
+	CompanyID   int64           `json:"company_id"`
+	Code        string          `json:"code"`
+	Name        string          `json:"name"`
+	Email       *string         `json:"email"`
+	Phone       *string         `json:"phone"`
+	Address     *string         `json:"address"`
+	CreditLimit numeric.Decimal `json:"credit_limit"`
+	IsActive    bool            `json:"is_active"`
+	CreatedAt   time.Time       `json:"created_at"`
+	UpdatedAt   time.Time       `json:"updated_at"`
 }
 
 type Vendor struct {

@@ -13,8 +13,8 @@ interface Product {
     sku: string;
     name: string;
     uom_id: number;
-    standard_cost: number;
-    selling_price: number;
+    standard_cost: string;
+    selling_price: string;
     is_active: boolean;
 }
 
@@ -23,12 +23,12 @@ interface Props {
     uoms: UOM[];
 }
 
-const formatIDR = (amount: number) =>
+const formatIDR = (amount: string) =>
     new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
         maximumFractionDigits: 0,
-    }).format(amount);
+    }).format(Number(amount));
 
 export default function Products({ products, uoms }: Props) {
     const [showForm, setShowForm] = useState(false);

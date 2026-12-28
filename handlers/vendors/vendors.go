@@ -90,7 +90,11 @@ func Store(r *web.Request) *web.Response {
 		IsActive:         true,
 	}
 
-	if err := model.Create(r, &v); err != nil {
+	err = model.Create(r, &v)
+	if db.IsUniqueViolation(err) {
+		return web.Invalid("code", "Kode ini sudah dipakai vendor lain.")
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -108,7 +112,11 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if _, err := db.From(r).Exec(r, `DELETE FROM vendors WHERE id = $1 AND company_id = $2`, id, companyID); err != nil {
+	_, err = db.From(r).Exec(r, `DELETE FROM vendors WHERE id = $1 AND company_id = $2`, id, companyID)
+	if db.FailureOf(err) == db.ForeignKeyViolation {
+		return web.Invalid("delete", "Vendor ini tidak dapat dihapus karena sudah dipakai di transaksi.")
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/numeric"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -15,17 +16,18 @@ import (
 )
 
 type CustomerForm struct {
-	Code        string  `json:"code"`
-	Name        string  `json:"name"`
-	Email       string  `json:"email"`
-	Phone       string  `json:"phone"`
-	CreditLimit float64 `json:"credit_limit"`
+	Code        string          `json:"code"`
+	Name        string          `json:"name"`
+	Email       string          `json:"email"`
+	Phone       string          `json:"phone"`
+	CreditLimit numeric.Decimal `json:"credit_limit"`
 }
 
 func (f *CustomerForm) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Code, rule.Required, rule.String, rule.Max(50)),
 		rule.Field(&f.Name, rule.Required, rule.String, rule.Max(255)),
+		rule.Field(&f.CreditLimit, rule.DecimalBetween(0, 2), rule.Min(0), rule.Max(1_000_000_000_000)),
 	)
 }
 
@@ -85,7 +87,11 @@ func Store(r *web.Request) *web.Response {
 		IsActive:    true,
 	}
 
-	if err := model.Create(r, &c); err != nil {
+	err = model.Create(r, &c)
+	if db.IsUniqueViolation(err) {
+		return web.Invalid("code", "Kode ini sudah dipakai pelanggan lain.")
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -103,7 +109,11 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if _, err := db.From(r).Exec(r, `DELETE FROM customers WHERE id = $1 AND company_id = $2`, id, companyID); err != nil {
+	_, err = db.From(r).Exec(r, `DELETE FROM customers WHERE id = $1 AND company_id = $2`, id, companyID)
+	if db.FailureOf(err) == db.ForeignKeyViolation {
+		return web.Invalid("delete", "Pelanggan ini tidak dapat dihapus karena sudah dipakai di transaksi.")
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 

@@ -8,19 +8,19 @@ interface Customer {
     name: string;
     email: string | null;
     phone: string | null;
-    credit_limit: number;
+    credit_limit: string;
 }
 
 interface Props {
     customers: Customer[];
 }
 
-const formatIDR = (amount: number) =>
+const formatIDR = (amount: string) =>
     new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
         maximumFractionDigits: 0,
-    }).format(amount);
+    }).format(Number(amount));
 
 export default function Customers({ customers }: Props) {
     const [showForm, setShowForm] = useState(false);

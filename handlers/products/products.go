@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/numeric"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -15,11 +16,11 @@ import (
 )
 
 type ProductForm struct {
-	SKU          string  `json:"sku"`
-	Name         string  `json:"name"`
-	UOMID        int64   `json:"uom_id"`
-	StandardCost float64 `json:"standard_cost"`
-	SellingPrice float64 `json:"selling_price"`
+	SKU          string          `json:"sku"`
+	Name         string          `json:"name"`
+	UOMID        int64           `json:"uom_id"`
+	StandardCost numeric.Decimal `json:"standard_cost"`
+	SellingPrice numeric.Decimal `json:"selling_price"`
 }
 
 func (f *ProductForm) Rules() validation.Rules {
@@ -27,6 +28,8 @@ func (f *ProductForm) Rules() validation.Rules {
 		rule.Field(&f.SKU, rule.Required, rule.String, rule.Max(100)),
 		rule.Field(&f.Name, rule.Required, rule.String, rule.Max(255)),
 		rule.Field(&f.UOMID, rule.Required),
+		rule.Field(&f.StandardCost, rule.DecimalBetween(0, 2), rule.Min(0), rule.Max(1_000_000_000_000)),
+		rule.Field(&f.SellingPrice, rule.DecimalBetween(0, 2), rule.Min(0), rule.Max(1_000_000_000_000)),
 	)
 }
 
@@ -77,6 +80,17 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	uomExists, err := model.Query[models.UOM]().
+		WhereEq("id", form.UOMID).
+		WhereEq("company_id", companyID).
+		Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !uomExists {
+		return web.Invalid("uom_id", "Satuan yang dipilih tidak valid.")
+	}
+
 	product := models.Product{
 		CompanyID:    companyID,
 		UOMID:        form.UOMID,
@@ -87,7 +101,11 @@ func Store(r *web.Request) *web.Response {
 		IsActive:     true,
 	}
 
-	if err := model.Create(r, &product); err != nil {
+	err = model.Create(r, &product)
+	if db.IsUniqueViolation(err) {
+		return web.Invalid("sku", "SKU ini sudah dipakai produk lain.")
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -105,7 +123,11 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if _, err := db.From(r).Exec(r, `DELETE FROM products WHERE id = $1 AND company_id = $2`, id, companyID); err != nil {
+	_, err = db.From(r).Exec(r, `DELETE FROM products WHERE id = $1 AND company_id = $2`, id, companyID)
+	if db.FailureOf(err) == db.ForeignKeyViolation {
+		return web.Invalid("delete", "Produk ini tidak dapat dihapus karena sudah dipakai di stok atau transaksi.")
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 
