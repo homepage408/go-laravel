@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -113,7 +114,7 @@ func Destroy(r *web.Request) *web.Response {
 	}
 
 	_, err = db.From(r).Exec(r, `DELETE FROM vendors WHERE id = $1 AND company_id = $2`, id, companyID)
-	if db.FailureOf(err) == db.ForeignKeyViolation {
+	if actions.IsRecordInUse(err) {
 		return web.Invalid("delete", "Vendor ini tidak dapat dihapus karena sudah dipakai di transaksi.")
 	}
 	if err != nil {
