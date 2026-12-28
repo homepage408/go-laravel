@@ -1,6 +1,6 @@
 # Rencana: Desain Ulang UI
 
-Status: `in progress` (disetujui 2026-12-29). Semua halaman sudah diubah secara lokal dan menunggu tinjauan pemilik repo (langkah 3) sebelum di-push
+Status: `done` (disetujui dan selesai 2026-12-29)
 
 ## Tujuan
 
