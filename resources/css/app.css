@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
 
 @source '../js';
 
@@ -7,27 +8,210 @@
 @source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+    --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-canvas: #f6f8fa;
+    --color-line: #dce2e8;
+    --color-control: #8390a3;
+    --color-ink: #131b2a;
+    --color-muted: #56627a;
+    --color-carbon: #2438b8;
+    --color-carbon-deep: #1a2a8f;
+    --color-danger: #b3261e;
+    --color-danger-deep: #8c1d17;
+    --color-ply-pink: #f9d9e0;
+    --color-ply-yellow: #fbefa8;
+
+    --ease-sheet: cubic-bezier(0.22, 0.8, 0.24, 1);
 }
 
-@keyframes auth-float {
-    0%,
-    100% {
-        transform: translate3d(0, 0, 0) scale(1);
+@layer base {
+    :focus-visible {
+        outline: 2px solid var(--color-carbon);
+        outline-offset: 2px;
     }
+
+    h1:focus {
+        outline: none;
+    }
+}
+
+@layer components {
+    .heading {
+        font-stretch: 116%;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+        line-height: 1.15;
+    }
+
+    .code {
+        font-stretch: 88%;
+        font-weight: 550;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .control {
+        display: block;
+        width: 100%;
+        min-height: 2.75rem;
+        padding-inline: 0.75rem;
+        border: 1px solid var(--color-control);
+        border-radius: 4px;
+        background-color: white;
+        color: var(--color-ink);
+        font-size: 1rem;
+        transition: border-color 120ms;
+
+        &:hover {
+            border-color: var(--color-muted);
+        }
+
+        &:focus {
+            border-color: var(--color-carbon);
+            outline: 2px solid var(--color-carbon);
+            outline-offset: -1px;
+        }
+
+        &[aria-invalid='true'] {
+            border-color: var(--color-danger);
+        }
+    }
+
+    /* Sheets of a carbon-copy receipt. The top one is perforated where it was torn from the pad. */
+    .ply {
+        position: absolute;
+        inset: 0.75rem 0.75rem 0.75rem 1.75rem;
+    }
+
+    .ply-top {
+        background-color: white;
+        mask: radial-gradient(circle at 0 50%, transparent 3px, black 3.5px) 0 0 / 100% 12px repeat-y;
+    }
+
+    .ply-pink {
+        background-color: var(--color-ply-pink);
+        translate: -0.5rem 0.25rem;
+    }
+
+    .ply-yellow {
+        background-color: var(--color-ply-yellow);
+        translate: -1rem 0.5rem;
+    }
+
+    .sheet {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(30rem, 100vw);
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+        color: var(--color-ink);
+        transition:
+            display 320ms allow-discrete,
+            overlay 320ms allow-discrete;
+
+        &::backdrop {
+            background-color: rgb(19 27 42 / 0);
+            transition:
+                background-color 200ms,
+                display 320ms allow-discrete,
+                overlay 320ms allow-discrete;
+        }
+
+        .ply {
+            transform: translateX(110%);
+            transition: transform 200ms ease-in;
+        }
+
+        &[open] {
+            &::backdrop {
+                background-color: rgb(19 27 42 / 0.22);
+            }
+
+            .ply {
+                transform: none;
+                transition: transform 260ms var(--ease-sheet);
+            }
+
+            .ply-pink {
+                transition-delay: 30ms;
+            }
+
+            .ply-yellow {
+                transition-delay: 60ms;
+            }
+        }
+    }
+
+    .confirm {
+        width: min(26rem, calc(100vw - 2rem));
+        margin: auto;
+        padding: 1.5rem;
+        text-align: left;
+        border-radius: 4px;
+        background-color: white;
+        color: var(--color-ink);
+        opacity: 0;
+        transition:
+            opacity 140ms,
+            display 140ms allow-discrete,
+            overlay 140ms allow-discrete;
+
+        &[open] {
+            opacity: 1;
+        }
+
+        &::backdrop {
+            background-color: rgb(19 27 42 / 0.22);
+        }
+    }
+
+    @starting-style {
+        .sheet[open] .ply {
+            transform: translateX(110%);
+        }
+
+        .sheet[open]::backdrop {
+            background-color: rgb(19 27 42 / 0);
+        }
+
+        .confirm[open] {
+            opacity: 0;
+        }
+
+        .receipt .ply {
+            transform: translateY(1.5rem);
+            opacity: 0;
+        }
+    }
+
+    .receipt .ply {
+        transition:
+            transform 420ms var(--ease-sheet),
+            opacity 200ms;
+    }
+
+    .receipt .ply-pink {
+        transition-delay: 60ms;
+    }
+
+    .receipt .ply-yellow {
+        transition-delay: 120ms;
+    }
+}
+
+/* Used by the welcome page. */
+@keyframes auth-float {
     50% {
         transform: translate3d(24px, -18px, 0) scale(1.06);
     }
 }
 
 @keyframes auth-float-reverse {
-    0%,
-    100% {
-        transform: translate3d(0, 0, 0) scale(1);
-    }
     50% {
         transform: translate3d(-20px, 22px, 0) scale(1.04);
     }
@@ -39,4 +223,27 @@
 
 .animate-auth-float-reverse {
     animation: auth-float-reverse 18s ease-in-out infinite;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 180ms;
+}
+
+::view-transition-group(nav-marker) {
+    animation-duration: 220ms;
+    animation-timing-function: var(--ease-sheet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ply {
+        transition-duration: 0ms !important;
+        transition-delay: 0ms !important;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
 }

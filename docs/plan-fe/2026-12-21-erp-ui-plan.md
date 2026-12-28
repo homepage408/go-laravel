@@ -4,6 +4,8 @@
 - **Sumber:** [prd.md](../../prd.md) (Draft v1.0)
 - **Stack Aktual Repo:** Inertia v3 + React 19 + TypeScript + Tailwind CSS v4 + Vite Plus
 
+> Identitas visual di bagian 2 digantikan oleh [desain-ui.md](../plans/desain-ui.md) sejak 2026-12-29.
+
 ---
 
 ## 1. Status Frontend Saat Ini (Verified)

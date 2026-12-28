@@ -5,12 +5,12 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
-	"go.laravel.com/inertia"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
 	authhandler "app/handlers/auth"
 	"app/handlers/customers"
+	"app/handlers/dashboard"
 	"app/handlers/inventory"
 	"app/handlers/products"
 	"app/handlers/vendors"
@@ -25,9 +25,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/login", authhandler.Store)
 
 	route.Middleware(auth.Authenticate{}).Group(func(r *routing.Router) {
-		r.Get("/dashboard", func(req *web.Request) *web.Response {
-			return inertia.Render("Dashboard", nil)
-		}).Name("dashboard")
+		r.Get("/dashboard", dashboard.Show).Name("dashboard")
 
 		r.Get("/products", products.Index).Name("products.index")
 		r.Post("/products", products.Store).Name("products.store")

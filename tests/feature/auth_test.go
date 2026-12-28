@@ -22,7 +22,7 @@ func TestLoginPageRendersForGuest(t *testing.T) {
 }
 
 func TestUserCanLoginWithValidCredentials(t *testing.T) {
-	client := tests.New(t)
+	client := tests.New(t).Seed("erp")
 
 	password, err := hash.Make(client.Context(), "secret-password")
 	if err != nil {

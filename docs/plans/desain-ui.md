@@ -1,6 +1,6 @@
 # Rencana: Desain Ulang UI
 
-Status: `in progress` (disetujui 2026-12-29)
+Status: `in progress` (disetujui 2026-12-29). Semua halaman sudah diubah secara lokal dan menunggu tinjauan pemilik repo (langkah 3) sebelum di-push
 
 ## Tujuan
 
@@ -48,7 +48,7 @@ Memakai CSS dan opsi `viewTransition` dari Inertia yang sudah terpasang, tanpa l
 
 ## Langkah
 
-1. **Fondasi:** token warna dan huruf di `app.css`; komponen `Button`, `Field`, `MoneyInput`, `DataTable`, `StatusBadge`, `SheetForm`, `ConfirmDialog`, dan satu modul format angka. Panel dan dialog memakai `<dialog>` bawaan.
+1. **Fondasi:** token warna dan huruf di `app.css`; komponen `Button`, `Field`, `MoneyInput`, `DataTable`, `SheetForm`, `DeleteButton`, dan satu modul format angka. Panel dan dialog memakai `<dialog>` bawaan.
    *Lulus jika:* fokus terkunci di panel, Escape menutup, dan fokus kembali ke tombol asal.
 2. **Kerangka aplikasi dan login.** Menu yang belum ada fiturnya disembunyikan.
    *Lulus jika:* dapat dipakai penuh dengan keyboard dan pada lebar 320px.
@@ -61,9 +61,10 @@ Memakai CSS dan opsi `viewTransition` dari Inertia yang sudah terpasang, tanpa l
 
 ## Asumsi dan pertanyaan
 
-- Teks antarmuka diganti ke Bahasa Indonesia, karena penggunanya perusahaan contoh di Indonesia. **Perlu keputusan.**
+- Teks antarmuka diganti ke Bahasa Indonesia, karena penggunanya perusahaan contoh di Indonesia. Disetujui 2026-12-29.
 - Pencarian, filter, dan halaman tabel tetap di fase 1 karena memerlukan perubahan server.
 - Dependensi baru hanya paket font Archivo. Dukungan sumbu lebar pada paketnya dicek di langkah 1.
+- `StatusBadge` ditunda sampai ada dokumen berstatus (fase 3), karena belum ada halaman yang memakainya.
 
 ## Risiko
 
