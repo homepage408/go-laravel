@@ -1,0 +1,38 @@
+{
+    "The :attribute field is required.": "Kolom :attribute wajib diisi.",
+    "The :attribute field is invalid.": "Kolom :attribute tidak valid.",
+    "The :attribute field must be a number.": "Kolom :attribute harus berupa angka.",
+    "The :attribute field must be a string.": "Kolom :attribute harus berupa teks.",
+    "The :attribute field must be a valid email address.": "Kolom :attribute harus berupa alamat email yang valid.",
+    "The :attribute field must be an integer.": "Kolom :attribute harus berupa bilangan bulat.",
+    "The :attribute field must be at least :min.": "Kolom :attribute minimal :min.",
+    "The :attribute field must have :decimal decimal places.": "Kolom :attribute hanya boleh memiliki :decimal angka di belakang koma.",
+    "The :attribute field must not be greater than :max characters.": "Kolom :attribute maksimal :max karakter.",
+    "The :attribute field must not be greater than :max.": "Kolom :attribute maksimal :max.",
+    "The given data was invalid.": "Data yang diberikan tidak valid.",
+    "The selected :attribute is invalid.": "Pilihan :attribute tidak valid.",
+    "These credentials do not match our records.": "Email atau kata sandi tidak cocok.",
+    "Too many attempts. Please try again in :seconds seconds.": {
+        "other": "Terlalu banyak percobaan. Coba lagi dalam :seconds detik."
+    },
+    "Too many login attempts. Please try again in :seconds seconds.": {
+        "other": "Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik."
+    },
+    "address": "alamat",
+    "code": "kode",
+    "credit limit": "limit kredit",
+    "direction": "jenis",
+    "name": "nama",
+    "notes": "catatan",
+    "password": "kata sandi",
+    "payment terms days": "termin pembayaran",
+    "phone": "telepon",
+    "product id": "produk",
+    "qty": "jumlah",
+    "selling price": "harga jual",
+    "sku": "SKU",
+    "standard cost": "harga pokok standar",
+    "unit cost": "harga beli",
+    "uom id": "satuan",
+    "warehouse id": "gudang"
+}

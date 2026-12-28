@@ -14,6 +14,7 @@ import (
 	"app/database/schema"
 	"app/database/seeders"
 	"app/jobs"
+	"app/lang"
 	"app/listeners"
 	"app/models"
 	"app/resources"
@@ -37,7 +38,8 @@ func Options() laravel.Options {
 				ErrorPage: "Error",
 			})
 		},
-		Views: resources.Views,
+		Views:        resources.Views,
+		Translations: lang.Files,
 
 		Drivers:    []db.Driver{postgres.Driver},
 		Migrations: migrations.All,

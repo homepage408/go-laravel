@@ -96,7 +96,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("customers.index").With("status", "Customer created.")
+	return web.RedirectRoute("customers.index").With("status", "Pelanggan disimpan.")
 }
 
 func Destroy(r *web.Request) *web.Response {
@@ -118,5 +118,5 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("customers.index").With("status", "Customer deleted.")
+	return web.RedirectRoute("customers.index").With("status", "Pelanggan dihapus.")
 }

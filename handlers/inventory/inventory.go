@@ -102,7 +102,7 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	if form.Direction == "in" && form.UnitCost == nil {
-		return web.Invalid("unit_cost", "The unit cost is required for incoming stock.")
+		return web.Invalid("unit_cost", "Harga beli wajib diisi untuk barang masuk.")
 	}
 
 	companyID, err := defaultCompanyID(r)
@@ -118,7 +118,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if !productExists {
-		return web.Invalid("product_id", "The selected product is invalid.")
+		return web.Invalid("product_id", "Produk yang dipilih tidak valid.")
 	}
 
 	warehouseExists, err := model.Query[models.Warehouse]().
@@ -129,7 +129,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if !warehouseExists {
-		return web.Invalid("warehouse_id", "The selected warehouse is invalid.")
+		return web.Invalid("warehouse_id", "Gudang yang dipilih tidak valid.")
 	}
 
 	movement := actions.StockMovement{
@@ -152,11 +152,11 @@ func Store(r *web.Request) *web.Response {
 
 	err = actions.PostStockMovement(r, movement)
 	if errors.Is(err, actions.ErrInsufficientStock) {
-		return web.Invalid("qty", "The quantity exceeds the stock on hand.")
+		return web.Invalid("qty", "Jumlah melebihi stok yang tersedia.")
 	}
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("inventory.index").With("status", "Stock movement recorded.")
+	return web.RedirectRoute("inventory.index").With("status", "Pergerakan stok disimpan.")
 }
