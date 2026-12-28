@@ -1,0 +1,13 @@
+{
+  "entries": {
+    ".agents/skills/ai-engineer": "d423df31ae40008f198d08a944d1ff1f2d91f0bbec77dd707966ceda4ecf2fb2",
+    ".agents/skills/backend-architect": "81ebde5bcc20febe32c4b38b57f196f3d28545c08b65a499f9242175400e1534",
+    ".agents/skills/code-reviewer": "09d8942ba924c3bfc147e7c0fd9b93a36081f1f52bb80f047c086db8a1204425",
+    ".agents/skills/devops-engineer": "241c5a72f6a28649c836d2055d260b74fc25aece2f9049fe57c024e7f7dfcd0f",
+    ".agents/skills/engineering-brain": "62187b00a61e92ddf34ab107ad0c63eb178eca015343480d5a7b70a476f18ab4",
+    ".agents/skills/fde-engineer": "7056e8c7d2154cb2c452f9836c3fcb96a83eae4f81b8c049dff9142fe7560167",
+    ".agents/skills/frontend-engineer": "41d26897be421ed1012dbc149afc987b6008625b9722197444217ca049e384d0",
+    ".agents/skills/solution-architect": "0fe280efb3737129b0c5bd7f02b112bac0c3748db353875d308c1f7b938a767e",
+    ".agents/skills/technical-researcher": "c854a7554266aa6c3af0c716f162d718bbcfa0eaafff889c617303ad271f90ac"
+  }
+}
