@@ -2,75 +2,76 @@ export interface User {
     id: number;
     name: string;
     email: string;
-    email_verified_at: string | null;
-    created_at: string;
-    updated_at: string;
+}
+
+export interface MenuSection {
+    label: string;
+    items: { label: string; href: string }[];
+}
+
+export interface Workplace {
+    company: number;
+    companyName: string;
+    companies: { id: number; name: string }[];
+    branch: number | null;
+    branches: { id: number; name: string }[];
+    allBranches: boolean;
 }
 
 export interface SharedProps {
     name: string;
     status?: string | null;
-    auth: {
-        user: User | null;
-    };
+    problem?: string | null;
+    auth: { user: User | null };
+    navigation?: MenuSection[];
+    workplace?: Workplace;
     [key: string]: unknown;
 }
 
-export interface UOM {
-    id: number;
-    code: string;
+export type ColumnType =
+    | 'text'
+    | 'code'
+    | 'money'
+    | 'qty'
+    | 'percent'
+    | 'date'
+    | 'datetime'
+    | 'status'
+    | 'bool'
+    | 'integer'
+    | 'select'
+    | 'textarea';
+
+export interface Column {
+    key: string;
+    label: string;
+    type: ColumnType;
+    secondary?: boolean;
+}
+
+/** A row as the server built it. `id`, `href`, `level`, and `strong` steer how it looks. */
+export type Row = Record<string, unknown>;
+
+export interface TableData {
+    columns: Column[];
+    rows: Row[] | null;
+    totals?: Row;
+}
+
+export interface Option {
+    value: string | number;
+    label: string;
+    [key: string]: unknown;
+}
+
+export interface FormField {
     name: string;
+    label: string;
+    type: ColumnType;
+    required?: boolean;
+    hint?: string;
+    options?: Option[] | null;
+    default?: unknown;
 }
 
-export interface Product {
-    id: number;
-    sku: string;
-    name: string;
-    uom_id: number;
-    standard_cost: string;
-    selling_price: string;
-}
-
-export interface Warehouse {
-    id: number;
-    code: string;
-    name: string;
-    address: string | null;
-}
-
-export interface Customer {
-    id: number;
-    code: string;
-    name: string;
-    email: string | null;
-    phone: string | null;
-    credit_limit: string;
-}
-
-export interface Vendor {
-    id: number;
-    code: string;
-    name: string;
-    email: string | null;
-    phone: string | null;
-    payment_terms_days: number;
-}
-
-export interface StockBalance {
-    id: number;
-    product_id: number;
-    warehouse_id: number;
-    qty_on_hand: string;
-    avg_cost: string;
-    total_value: string;
-}
-
-export interface StockEntry {
-    id: number;
-    product_id: number;
-    warehouse_id: number;
-    qty_in: string;
-    qty_out: string;
-    notes: string | null;
-    created_at: string;
-}
+export type Values = Record<string, unknown>;

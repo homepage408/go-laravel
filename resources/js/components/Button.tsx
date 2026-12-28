@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 const variants = {
     primary: 'bg-carbon text-white hover:bg-carbon-deep',
     danger: 'bg-danger text-white hover:bg-danger-deep',
+    outline: 'border border-control bg-white text-ink hover:border-muted hover:bg-canvas',
     quiet: 'text-muted hover:bg-line/50 hover:text-ink',
 };
 

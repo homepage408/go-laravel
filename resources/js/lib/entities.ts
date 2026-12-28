@@ -1,0 +1,28 @@
+const names: Record<string, string> = {
+    user: 'Pengguna',
+    company: 'Perusahaan',
+    vendor_bank_account: 'Rekening vendor',
+    period: 'Periode',
+    fiscal_period: 'Periode',
+    bank_statement_line: 'Mutasi bank',
+    import: 'Impor',
+    products: 'Produk',
+    product_categories: 'Kategori',
+    uoms: 'Satuan',
+    uom_conversions: 'Konversi satuan',
+    warehouses: 'Gudang',
+    customers: 'Pelanggan',
+    vendors: 'Vendor',
+    payment_terms: 'Termin',
+    chart_of_accounts: 'Akun',
+    account_mappings: 'Pemetaan akun',
+    bank_accounts: 'Rekening',
+    tax_codes: 'Kode pajak',
+    tax_rates: 'Tarif pajak',
+    branches: 'Cabang',
+    approval_rules: 'Aturan persetujuan',
+    approval_delegations: 'Delegasi',
+    document: 'Dokumen',
+};
+
+export const entityName = (type: string) => names[type] ?? type.replaceAll('_', ' ');

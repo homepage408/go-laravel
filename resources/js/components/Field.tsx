@@ -1,10 +1,15 @@
 import { type ComponentProps, type ReactNode, useId, useState } from 'react';
-import { parseNumber, writeNumber } from '../lib/format';
+import { asText, parseNumber, writeNumber } from '../lib/format';
+import type { FormField, Option, Values } from '../types';
+import Combobox from './Combobox';
 
 interface FieldProps {
     label: string;
     error?: string;
     hint?: string;
+    required?: boolean;
+    /** Hides the label where a table header already says the same. */
+    compact?: boolean;
 }
 
 interface ControlProps {
@@ -13,14 +18,22 @@ interface ControlProps {
     'aria-describedby': string | undefined;
 }
 
-function Field({ label, error, hint, children }: FieldProps & { children: (control: ControlProps) => ReactNode }) {
+export function Field({
+    label,
+    error,
+    hint,
+    required,
+    compact,
+    children,
+}: FieldProps & { children: (control: ControlProps) => ReactNode }) {
     const id = useId();
     const note = error ?? hint;
 
     return (
-        <div>
-            <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">
+        <div className="min-w-0">
+            <label htmlFor={id} className={`mb-1.5 block text-sm font-medium text-ink ${compact ? 'xl:sr-only' : ''}`}>
                 {label}
+                {required === false && <span className="font-normal text-muted"> (opsional)</span>}
             </label>
             {children({
                 id,
@@ -44,96 +57,175 @@ export function TextField({ label, error, hint, className = '', ...input }: Fiel
     );
 }
 
-export function SelectField({
-    label,
-    error,
-    hint,
-    placeholder,
-    children,
-    ...select
-}: FieldProps & { placeholder: string } & ComponentProps<'select'>) {
-    return (
-        <Field label={label} error={error} hint={hint}>
-            {(control) => (
-                <select defaultValue="" {...select} {...control} className="control">
-                    <option value="" disabled>
-                        {placeholder}
-                    </option>
-                    {children}
-                </select>
-            )}
-        </Field>
-    );
-}
-
-interface NumberFieldProps extends FieldProps {
-    name: string;
-    defaultValue?: string;
-    prefix?: string;
+interface NumberInputProps extends Partial<ControlProps> {
+    value: string;
+    onChange: (value: string) => void;
     required?: boolean;
+    prefix?: string;
 }
 
-/** Accepts Indonesian number formatting and submits a plain decimal. */
-export function NumberField({ label, error, hint, name, defaultValue = '', prefix, required }: NumberFieldProps) {
-    const [text, setText] = useState(() => writeNumber(defaultValue));
+/** Accepts Indonesian number formatting and reports a plain decimal. */
+export function NumberInput({ value, onChange, prefix, ...input }: NumberInputProps) {
+    // While someone types, their text stays as it is. Otherwise the value is shown formatted.
+    const [typed, setTyped] = useState<string | null>(null);
 
     return (
-        <Field label={label} error={error} hint={hint}>
-            {(control) => (
-                <div className="relative">
-                    <input type="hidden" name={name} value={parseNumber(text)} />
-                    {prefix && (
-                        <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-muted">
-                            {prefix}
-                        </span>
-                    )}
-                    <input
-                        {...control}
-                        type="text"
-                        inputMode="decimal"
-                        autoComplete="off"
-                        required={required}
-                        value={text}
-                        onChange={(event) => setText(event.target.value)}
-                        onBlur={() => setText(writeNumber(parseNumber(text)))}
-                        className={`control text-right tabular-nums ${prefix ? 'pl-10' : ''}`}
-                    />
-                </div>
+        <div className="relative">
+            {prefix && (
+                <span aria-hidden="true" className="absolute inset-y-0 left-3 flex items-center text-muted">
+                    {prefix}
+                </span>
             )}
+            <input
+                {...input}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                value={typed ?? writeNumber(value)}
+                onChange={(event) => {
+                    setTyped(event.target.value);
+                    onChange(parseNumber(event.target.value));
+                }}
+                onFocus={(event) => event.target.select()}
+                onBlur={() => setTyped(null)}
+                className={`control text-right tabular-nums ${prefix ? 'pl-10' : ''}`}
+            />
+        </div>
+    );
+}
+
+interface AnyFieldProps {
+    field: FormField;
+    value: unknown;
+    onChange: (value: unknown, option?: Option | null) => void;
+    error?: string;
+    compact?: boolean;
+}
+
+/** One input, as the server described it. */
+export function AnyField({ field, value, onChange, error, compact }: AnyFieldProps) {
+    const text = asText(value);
+
+    if (field.type === 'bool') {
+        return (
+            <div>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3">
+                    <input
+                        type="checkbox"
+                        checked={value === true || value === 'true'}
+                        onChange={(event) => onChange(event.target.checked)}
+                        className="size-5 accent-carbon"
+                    />
+                    <span className="font-medium">{field.label}</span>
+                </label>
+                {(error ?? field.hint) && (
+                    <p className={`text-sm ${error ? 'text-danger' : 'text-muted'}`}>{error ?? field.hint}</p>
+                )}
+            </div>
+        );
+    }
+
+    return (
+        <Field
+            label={field.label}
+            hint={field.hint}
+            error={error}
+            required={field.required || compact ? undefined : false}
+            compact={compact}
+        >
+            {(control) => {
+                switch (field.type) {
+                    case 'select': {
+                        const options = field.options ?? [];
+                        if (options.length > 12) {
+                            return (
+                                <Combobox
+                                    id={control.id}
+                                    describedBy={control['aria-describedby']}
+                                    invalid={control['aria-invalid']}
+                                    options={options}
+                                    value={value}
+                                    required={field.required}
+                                    onChange={(option) => onChange(option?.value ?? null, option)}
+                                />
+                            );
+                        }
+
+                        return (
+                            <select
+                                {...control}
+                                value={text}
+                                required={field.required}
+                                onChange={(event) => {
+                                    const option = options.find((one) => String(one.value) === event.target.value);
+                                    onChange(option?.value ?? null, option ?? null);
+                                }}
+                                className="control"
+                            >
+                                <option value="" disabled={field.required}>
+                                    {field.required ? 'Pilih…' : 'Tidak dipilih'}
+                                </option>
+                                {options.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                        );
+                    }
+                    case 'money':
+                    case 'qty':
+                    case 'percent':
+                    case 'integer':
+                        return (
+                            <NumberInput
+                                {...control}
+                                value={text}
+                                onChange={onChange}
+                                required={field.required}
+                                prefix={field.type === 'money' && !compact ? 'Rp' : undefined}
+                            />
+                        );
+                    case 'date':
+                        return (
+                            <input
+                                {...control}
+                                type="date"
+                                value={text}
+                                required={field.required}
+                                onChange={(event) => onChange(event.target.value)}
+                                className="control"
+                            />
+                        );
+                    case 'textarea':
+                        return (
+                            <textarea
+                                {...control}
+                                rows={2}
+                                value={text}
+                                required={field.required}
+                                onChange={(event) => onChange(event.target.value)}
+                                className="control py-2"
+                            />
+                        );
+                    default:
+                        return (
+                            <input
+                                {...control}
+                                type="text"
+                                value={text}
+                                required={field.required}
+                                autoComplete="off"
+                                onChange={(event) => onChange(event.target.value)}
+                                className={`control ${field.type === 'code' ? 'uppercase' : ''}`}
+                            />
+                        );
+                }
+            }}
         </Field>
     );
 }
 
-interface ChoiceFieldProps<T extends string> {
-    label: string;
-    name: string;
-    value: T;
-    onChange: (value: T) => void;
-    options: { value: T; label: string }[];
-}
-
-export function ChoiceField<T extends string>({ label, name, value, onChange, options }: ChoiceFieldProps<T>) {
-    return (
-        <fieldset>
-            <legend className="mb-1.5 text-sm font-medium text-ink">{label}</legend>
-            <div className="flex rounded border border-control bg-white p-0.5">
-                {options.map((option) => (
-                    <label
-                        key={option.value}
-                        className="flex min-h-9 flex-1 cursor-pointer items-center justify-center rounded-[3px] text-sm font-medium text-muted transition-colors duration-120 has-checked:bg-carbon has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-carbon pointer-coarse:min-h-11"
-                    >
-                        <input
-                            type="radio"
-                            name={name}
-                            value={option.value}
-                            checked={value === option.value}
-                            onChange={() => onChange(option.value)}
-                            className="sr-only"
-                        />
-                        {option.label}
-                    </label>
-                ))}
-            </div>
-        </fieldset>
-    );
-}
+/** What a new record starts with. */
+export const defaultsOf = (fields: FormField[]): Values =>
+    Object.fromEntries(fields.map((field) => [field.name, field.default ?? (field.type === 'bool' ? false : '')]));

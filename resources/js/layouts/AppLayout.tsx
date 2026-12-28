@@ -1,28 +1,21 @@
-import { Head, Link, usePage } from '@inertiajs/react';
-import type { PropsWithChildren, ReactNode } from 'react';
-import type { SharedProps } from '../types';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { type PropsWithChildren, type ReactNode, useState } from 'react';
+import type { MenuSection, SharedProps, Workplace } from '../types';
 
 interface Props extends PropsWithChildren {
     title: string;
+    /** The list that this page belongs to. */
+    parent?: { label: string; href: string };
     action?: ReactNode;
 }
 
-const navigation = [
-    { label: 'Dasbor', href: '/dashboard' },
-    { label: 'Stok', href: '/inventory' },
-    { label: 'Produk', href: '/products' },
-    { label: 'Gudang', href: '/warehouses' },
-    { label: 'Pelanggan', href: '/customers' },
-    { label: 'Vendor', href: '/vendors' },
-];
-
-export default function AppLayout({ title, action, children }: Props) {
+export default function AppLayout({ title, parent, action, children }: Props) {
     const { props, url } = usePage<SharedProps>();
-    const { auth, name, status } = props;
-    const path = url.split('?')[0];
+    const { auth, name, status, problem, navigation = [], workplace } = props;
+    const [menuOpen, setMenuOpen] = useState(false);
 
     return (
-        <div className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-[14rem_1fr]">
+        <div className="min-h-screen bg-canvas text-ink lg:grid lg:grid-cols-[15.5rem_1fr]">
             <Head title={title} />
             <a
                 href="#isi"
@@ -32,74 +25,175 @@ export default function AppLayout({ title, action, children }: Props) {
             </a>
 
             <div className="flex flex-col border-line max-lg:border-b lg:sticky lg:top-0 lg:h-screen lg:border-r">
-                <div className="flex items-center justify-between gap-4 px-4 pt-4 sm:px-6 lg:pt-7 lg:pb-6">
+                <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:pt-7 lg:pb-4">
                     <span className="heading text-lg">{name}</span>
-                    <LogoutLink className="lg:hidden" />
+                    <button
+                        type="button"
+                        aria-expanded={menuOpen}
+                        aria-controls="menu"
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        className="min-h-11 cursor-pointer rounded border border-control bg-white px-4 text-sm font-semibold lg:hidden"
+                    >
+                        {menuOpen ? 'Tutup menu' : 'Menu'}
+                    </button>
                 </div>
 
-                <nav aria-label="Menu utama" className="overflow-x-auto px-1 sm:px-3 lg:flex-1 lg:overflow-y-auto">
-                    <ul className="flex lg:flex-col">
-                        {navigation.map((item) => {
-                            const active = path === item.href;
-
-                            return (
-                                <li key={item.href}>
-                                    <Link
-                                        href={item.href}
-                                        viewTransition
-                                        aria-current={active ? 'page' : undefined}
-                                        className={`relative flex min-h-11 items-center px-3 font-medium whitespace-nowrap -outline-offset-2 transition-colors duration-120 ${
-                                            active ? 'text-carbon' : 'text-muted hover:text-ink'
-                                        }`}
-                                    >
-                                        {active && (
-                                            <span
-                                                aria-hidden="true"
-                                                className="absolute bg-carbon [view-transition-name:nav-marker] max-lg:inset-x-3 max-lg:bottom-0 max-lg:h-0.75 lg:inset-y-2.5 lg:-left-3 lg:w-0.75"
-                                            />
-                                        )}
-                                        {item.label}
-                                    </Link>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                </nav>
-
-                <div className="flex items-center justify-between gap-3 border-t border-line px-6 py-4 max-lg:hidden">
-                    <div className="min-w-0 text-sm">
+                <div id="menu" className={`min-h-0 flex-1 flex-col lg:flex ${menuOpen ? 'flex' : 'hidden'}`}>
+                    {workplace && <Workplaces workplace={workplace} />}
+                    <nav aria-label="Menu utama" className="flex-1 px-3 pb-4 lg:overflow-y-auto">
+                        {navigation.map((section) => (
+                            <Section key={section.label} section={section} path={url.split('?')[0]} />
+                        ))}
+                    </nav>
+                    <div className="border-t border-line px-6 py-3 text-sm">
                         <p className="truncate font-medium">{auth.user?.name}</p>
                         <p className="truncate text-muted">{auth.user?.email}</p>
+                        <div className="mt-1 -ml-2 flex flex-wrap">
+                            <AccountLink href="/settings/password">Kata sandi</AccountLink>
+                            <AccountLink href="/settings/two-factor">Dua langkah</AccountLink>
+                            <Link href="/logout" method="post" as="button" className={accountLink}>
+                                Keluar
+                            </Link>
+                        </div>
                     </div>
-                    <LogoutLink />
                 </div>
             </div>
 
             <main id="isi" className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-7">
-                <header className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-4">
-                    <h1 tabIndex={-1} className="heading text-3xl">
-                        {title}
-                    </h1>
-                    {action}
+                <header className="flex min-h-10 flex-wrap items-end justify-between gap-x-6 gap-y-4">
+                    <div className="min-w-0">
+                        {parent && (
+                            <Link
+                                href={parent.href}
+                                viewTransition
+                                className="mb-1 inline-block font-medium text-carbon underline-offset-4 hover:underline"
+                            >
+                                {parent.label}
+                            </Link>
+                        )}
+                        <h1 tabIndex={-1} className="heading text-3xl break-words">
+                            {title}
+                        </h1>
+                    </div>
+                    {action && <div className="flex flex-wrap gap-2">{action}</div>}
                 </header>
                 <p role="status" className="mt-2 min-h-6 text-sm font-medium text-carbon">
                     {status}
                 </p>
-                <div className="mt-4">{children}</div>
+                {problem && (
+                    <p role="alert" className="mb-4 rounded bg-ply-pink px-4 py-3 font-medium">
+                        {problem}
+                    </p>
+                )}
+                <div className="mt-3">{children}</div>
             </main>
         </div>
     );
 }
 
-function LogoutLink({ className = '' }: { className?: string }) {
+const accountLink =
+    'inline-flex min-h-9 cursor-pointer items-center rounded px-2 font-medium text-muted transition-colors duration-120 hover:text-ink pointer-coarse:min-h-11';
+
+function AccountLink({ href, children }: { href: string; children: string }) {
     return (
-        <Link
-            href="/logout"
-            method="post"
-            as="button"
-            className={`-mr-2 min-h-9 shrink-0 cursor-pointer rounded px-2 text-sm font-medium text-muted transition-colors duration-120 hover:text-ink pointer-coarse:min-h-11 ${className}`}
-        >
-            Keluar
+        <Link href={href} viewTransition className={accountLink}>
+            {children}
         </Link>
+    );
+}
+
+function Section({ section, path }: { section: MenuSection; path: string }) {
+    const current = section.items.some((item) => path === item.href || path.startsWith(`${item.href}/`));
+    const items = (
+        <ul>
+            {section.items.map((item) => (
+                <MenuLink key={item.href} {...item} active={path === item.href || path.startsWith(`${item.href}/`)} />
+            ))}
+        </ul>
+    );
+    if (!section.label) return items;
+
+    return (
+        <details open={current} className="group mt-1">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between rounded px-3 font-semibold transition-colors duration-120 hover:bg-line/50 pointer-coarse:min-h-11">
+                {section.label}
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 12 12"
+                    className="size-3 fill-none stroke-muted stroke-2 transition-transform duration-120 group-open:rotate-90"
+                >
+                    <path d="M4 2l4 4-4 4" />
+                </svg>
+            </summary>
+            {items}
+        </details>
+    );
+}
+
+function MenuLink({ label, href, active }: { label: string; href: string; active: boolean }) {
+    return (
+        <li>
+            <Link
+                href={href}
+                viewTransition
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex min-h-9 items-center px-3 -outline-offset-2 transition-colors duration-120 pointer-coarse:min-h-11 ${
+                    active ? 'font-semibold text-carbon' : 'text-muted hover:text-ink'
+                }`}
+            >
+                {active && (
+                    <span
+                        aria-hidden="true"
+                        className="absolute inset-y-2 left-0 w-0.75 bg-carbon [view-transition-name:nav-marker]"
+                    />
+                )}
+                {label}
+            </Link>
+        </li>
+    );
+}
+
+/** Switches between companies and branches. People with only one see its name. */
+function Workplaces({ workplace }: { workplace: Workplace }) {
+    const { companies, branches, allBranches } = workplace;
+    const change = (company: number, branch: number) =>
+        router.put('/workplace', { company_id: company, branch_id: branch });
+    const select =
+        'min-h-9 w-full cursor-pointer truncate rounded border border-line bg-white px-2 text-sm pointer-coarse:min-h-11';
+
+    return (
+        <div className="space-y-1.5 px-6 pb-3">
+            {companies.length > 1 ? (
+                <select
+                    aria-label="Perusahaan"
+                    value={workplace.company}
+                    onChange={(event) => change(Number(event.target.value), 0)}
+                    className={`${select} font-semibold`}
+                >
+                    {companies.map((company) => (
+                        <option key={company.id} value={company.id}>
+                            {company.name}
+                        </option>
+                    ))}
+                </select>
+            ) : (
+                <p className="truncate text-sm font-medium text-muted">{workplace.companyName}</p>
+            )}
+            {branches.length > 1 && (
+                <select
+                    aria-label="Cabang"
+                    value={workplace.branch ?? 0}
+                    onChange={(event) => change(workplace.company, Number(event.target.value))}
+                    className={select}
+                >
+                    {allBranches && <option value={0}>Semua cabang</option>}
+                    {branches.map((branch) => (
+                        <option key={branch.id} value={branch.id}>
+                            {branch.name}
+                        </option>
+                    ))}
+                </select>
+            )}
+        </div>
     );
 }

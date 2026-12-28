@@ -26,6 +26,10 @@
 }
 
 @layer base {
+    :root {
+        interpolate-size: allow-keywords;
+    }
+
     :focus-visible {
         outline: 2px solid var(--color-carbon);
         outline-offset: 2px;
@@ -204,25 +208,27 @@
     }
 }
 
-/* Used by the welcome page. */
-@keyframes auth-float {
-    50% {
-        transform: translate3d(24px, -18px, 0) scale(1.06);
+.bar {
+    transform-origin: left;
+    animation: grow 520ms var(--ease-sheet) backwards;
+}
+
+@keyframes grow {
+    from {
+        transform: scaleX(0);
     }
 }
 
-@keyframes auth-float-reverse {
-    50% {
-        transform: translate3d(-20px, 22px, 0) scale(1.04);
-    }
+details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+        height 200ms var(--ease-sheet),
+        content-visibility 200ms allow-discrete;
 }
 
-.animate-auth-float {
-    animation: auth-float 14s ease-in-out infinite;
-}
-
-.animate-auth-float-reverse {
-    animation: auth-float-reverse 18s ease-in-out infinite;
+details[open]::details-content {
+    height: auto;
 }
 
 ::view-transition-old(root),
@@ -239,6 +245,14 @@
     .ply {
         transition-duration: 0ms !important;
         transition-delay: 0ms !important;
+    }
+
+    .bar {
+        animation: none;
+    }
+
+    details::details-content {
+        transition: none;
     }
 
     ::view-transition-group(*),
