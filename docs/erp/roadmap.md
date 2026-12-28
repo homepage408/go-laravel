@@ -20,9 +20,9 @@ Fase 3 dan 4 dapat dikerjakan bersamaan setelah fase 2 lulus.
 - [x] Perbaiki pemetaan `UOMID` dan tambahkan test halaman Produk serta Inventori (B1)
 - [x] Tutup registrasi publik, sediakan perintah `user:create` (B5)
 - [x] Ganti `float64` menjadi `numeric.Decimal` pada stok (R3)
-- [ ] Ganti `float64` pada produk, pelanggan, pembelian, penjualan, dan keuangan (R3)
+- [x] Ganti `float64` pada produk, pelanggan, pembelian, penjualan, dan keuangan (R3)
 - [x] Perbaiki pencatatan stok manual (B2, B3, B4, R1, R2)
-- [ ] Tingkatkan framework secara bertahap mengikuti `docs/upgrade.md` (R10)
+- [x] Tingkatkan framework secara bertahap mengikuti `docs/upgrade.md` (R10)
 - [ ] Pasang CI: `go vet`, `go test`, `types:check`, `check`, dan `build` (R11)
 - [x] Tetapkan perusahaan contoh dan batas regulasi di [keputusan.md](keputusan.md#pertanyaan-terbuka)
 
