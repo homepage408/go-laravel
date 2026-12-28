@@ -1,6 +1,6 @@
 # Rencana: Sisa Fase 0
 
-Status: `in progress` (disetujui 2026-12-29)
+Status: `done` (disetujui dan selesai 2026-12-29)
 
 ## Tujuan
 
@@ -41,4 +41,4 @@ Setiap langkah menjadi satu commit.
 | :--- | :--- |
 | Framework masih beta dan dapat berubah lagi | Versi terkunci di `go.mod`; upgrade adalah commit terpisah yang bisa di-revert |
 | Perilaku berubah walau test lulus | Uji manual login, logout, dan setiap halaman setelah langkah 1 |
-| CI butuh aset build atau `APP_KEY` yang tidak ada di repo | Belum diverifikasi; dibuat di dalam job dan diuji saat langkah 3 |
+| PostgreSQL di CI (18) lebih baru dari server lokal (16) | Terbukti berguna: CI menemukan kode error `23001` yang tidak muncul di versi 16 |
