@@ -106,7 +106,7 @@ func TestProductsAndWarehousesWithStockCannotBeDeleted(t *testing.T) {
 	stock.move("a", "in", "1", "100").AssertValid()
 
 	for path, id := range map[string]int64{"/products": stock.product.ID, "/warehouses": stock.warehouse.ID} {
-		stock.client.From(path).Delete(path+"/"+strconv.FormatInt(id, 10)).AssertInvalid("delete")
+		stock.client.From(path).Delete(path + "/" + strconv.FormatInt(id, 10)).AssertInvalid("delete")
 	}
 
 	stock.client.AssertDatabaseHas("products", db.Values{"id": stock.product.ID})
