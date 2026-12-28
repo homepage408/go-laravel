@@ -6,7 +6,9 @@ import (
 
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
+	"go.laravel.com/webtest"
 
+	"app/database/factories"
 	"app/models"
 	"app/tests"
 )
@@ -66,6 +68,33 @@ func TestUserCannotLoginWithInvalidPassword(t *testing.T) {
 		"password": {"wrong-password"},
 	}).AssertRedirect("/login")
 
+	client.Get("/dashboard").AssertRedirect("/login")
+}
+
+func TestLoginIsThrottledAfterFiveFailedAttempts(t *testing.T) {
+	client := tests.New(t)
+
+	password, err := hash.Make(client.Context(), "secret-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.Create(factories.User, func(user *models.User) {
+		user.Email = "dewi@example.com"
+		user.Password = password
+	})
+
+	login := func(password string) *webtest.Response {
+		return client.From("/login").Post("/login", url.Values{
+			"email":    {"dewi@example.com"},
+			"password": {password},
+		})
+	}
+
+	for range 5 {
+		login("wrong-password").AssertInvalid("email")
+	}
+
+	login("secret-password").AssertInvalid("email")
 	client.Get("/dashboard").AssertRedirect("/login")
 }
 
