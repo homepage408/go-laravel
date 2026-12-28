@@ -48,6 +48,18 @@ Diputuskan pemilik proyek pada 2026-12-23. Ini project pribadi tanpa klien, jadi
 
 Sebelum dipakai perusahaan nyata, aturan jurnal dan pajak tetap harus ditinjau akuntan dan konsultan pajak.
 
+### K-08. Satu tabel untuk semua dokumen (Disetujui)
+
+Semua jenis dokumen memakai `documents` dan `document_lines`, menggantikan tabel per dokumen di [model data](model-data.md). Nomor, status, persetujuan, lampiran, dan jurnal jadi berperilaku sama. Kekurangannya, sebagian kolom kosong untuk jenis tertentu. Disetujui pemilik proyek pada 2026-12-29 lewat [rilis 1](../plans/rilis-1.md).
+
+### K-09. Isi peran ditetapkan di kode (Disetujui)
+
+Izin tiap peran ada di `access/roles.go`, bukan disusun lewat halaman, supaya dapat dites dan pemisahan tugas terjaga. Gabungan peran yang berisiko diperingatkan dan dicatat, tidak dilarang, karena usaha kecil sering tidak punya cukup orang. Disetujui 2026-12-29.
+
+### K-10. Kode Coretax mengikuti contoh resmi (Disetujui)
+
+Kode negara memakai `IND` seperti di contoh XML DJP v1.4, walau kode ISO untuk Indonesia adalah `IDN`. Harus dibuktikan dengan mengunggah satu faktur. Diputuskan 2026-12-29.
+
 ## Pertanyaan terbuka
 
 Jawaban di bawah adalah asumsi untuk perusahaan contoh. Tinjau ulang semuanya jika nanti ada klien.

@@ -1,5 +1,7 @@
 # Model Data
 
+> Rancangan awal. Skema yang dibangun memakai satu tabel dokumen, lihat [K-08](keputusan.md) dan migrasi `2026_12_29_000001`.
+
 Target skema untuk rilis 1. Migrasi yang sudah ada tidak diubah. Semua perubahan memakai migrasi baru.
 
 ## 1. Aturan skema

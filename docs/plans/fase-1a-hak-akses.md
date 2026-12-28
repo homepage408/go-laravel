@@ -1,6 +1,6 @@
 # Rencana: Fase 1a, Hak Akses dan Perusahaan Aktif
 
-Status: `proposed` (2026-12-29)
+Status: `done` (2026-12-29). Digabung ke [rilis 1](rilis-1.md). Izin diperiksa oleh middleware di rute, bukan policy di bawah model.
 
 ## Tujuan
 

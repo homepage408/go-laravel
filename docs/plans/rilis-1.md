@@ -1,6 +1,6 @@
 # Rencana: Rilis 1, Aplikasi Utuh
 
-Status: `in progress` (disetujui 2026-12-29: "kerjakan sampai selesai jadi 1 aplikasi penuh, rekomendasi langsung diimplementasikan")
+Status: `done` (disetujui 2026-12-29: "kerjakan sampai selesai jadi 1 aplikasi penuh, rekomendasi langsung diimplementasikan")
 
 Mencakup [fase 1a](fase-1a-hak-akses.md) dan seluruh sisa fase 1 sampai 6 yang bertanda **W** di [PRD](../../prd.md).
 
@@ -41,3 +41,15 @@ Kekurangannya, banyak kolom yang kosong untuk jenis tertentu. Aturan per jenis d
 | Kode satuan dan format Coretax berubah | Kode satuan adalah data, dan hasil ekspor harus dicoba di Coretax sebelum dipakai |
 
 Pembatalan skema memakai migrasi baru, karena migrasi repo ini hanya maju.
+
+## Hasil (2026-12-29)
+
+Semua langkah selesai. Uji otomatis berjalan di PostgreSQL 16 dan 18. Uji serentak menemukan *deadlock* saat beberapa orang mengirim pesanan yang sama; penyebabnya diperbaiki dengan `FOR NO KEY UPDATE`.
+
+Sisa yang diketahui:
+
+- File Coretax belum pernah diunggah ke Coretax. Lihat [panduan](../panduan.md#faktur-pajak-dan-coretax).
+- Nota retur belum ikut diekspor ke Coretax.
+- Satu baris mutasi bank hanya dapat dicocokkan dengan satu baris jurnal.
+- Uji beban dengan data besar belum dilakukan.
+- Pemulihan folder lampiran belum dilatih.

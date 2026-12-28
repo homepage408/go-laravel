@@ -1,34 +1,76 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ERP
 
-## About Laravel
+ERP untuk usaha dagang di Indonesia: pembelian, penjualan, stok, kas dan bank, pajak, dan pembukuan. Dibuat dengan [Laravel for Go](https://laravel.com/go/docs), React, dan PostgreSQL.
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+- [Panduan pakai](docs/panduan.md)
+- [Backup dan pemulihan](docs/backup.md)
+- [Rencana rilis 1](docs/plans/rilis-1.md), [PRD](prd.md), dan [keputusan](docs/erp/keputusan.md)
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+## Menjalankan di komputer sendiri
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Perlu Go (versi di `go.mod`), Node.js 22, dan PostgreSQL 16 atau lebih baru.
 
-## Learning Laravel
+```sh
+cp .env.example .env          # lalu isi DATABASE_URL
+npm ci
+go run . key:generate
+go run . migrate
+go run . db:seed erp          # perusahaan DEFAULT, bagan akun, pajak, dan peran
+npm run build
+```
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+Buat administrator pertama:
 
-## Code of Conduct
+```sh
+go run . user:create
+go run . user:grant anda@example.com super-admin
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Jalankan, lalu buka http://localhost:8000:
 
-## Security Vulnerabilities
+```sh
+go run . serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Mencoba dengan data contoh
 
-## License
+```sh
+go run . erp:demo
+```
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Perintah ini membuat perusahaan terpisah, PT Kopi Demo, dengan dua bulan transaksi dan satu pengguna untuk setiap peran. Kata sandinya acak dan hanya ditampilkan sekali. Perintah ini menolak berjalan jika `APP_ENV=production`.
+
+## Menjalankan untuk dipakai sungguhan
+
+```sh
+npm ci && npm run build && go build -o erp .
+./erp migrate
+```
+
+Tiga proses harus terus berjalan, misalnya sebagai layanan systemd:
+
+| Perintah | Gunanya |
+| --- | --- |
+| `./erp serve` | Aplikasi web |
+| `./erp queue:work` | Menyiapkan ekspor laporan yang panjang |
+| `./erp schedule:work` | Rekonsiliasi harian dan menghapus ekspor lama |
+
+Atur `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL` ke alamat HTTPS. Pasang [backup harian](docs/backup.md) sebelum data pertama masuk.
+
+## Perintah
+
+| Perintah | Gunanya |
+| --- | --- |
+| `user:create` | Membuat pengguna |
+| `user:grant EMAIL PERAN [PERUSAHAAN]` | Memberi peran |
+| `erp:demo` | Membuat perusahaan contoh |
+| `erp:reconcile` | Mencocokkan akun kontrol dengan dokumennya sekarang juga |
+
+## Pengembangan
+
+```sh
+go test ./...
+go vet ./...
+npm run check
+npm run types:check
+```
