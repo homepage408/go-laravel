@@ -75,7 +75,7 @@ export default function UsersIndex({ users, roles, branches, self }: Props) {
                                 Verifikasi dua langkah {user.two_factor ? 'aktif' : 'belum aktif'}
                             </p>
                         </div>
-                        <div className="flex">
+                        <div className="flex sm:w-56 sm:justify-end">
                             <Button
                                 variant="quiet"
                                 aria-label={`Ubah peran ${user.name}`}
@@ -240,7 +240,11 @@ function Editor({ user, roles, branches, onClose }: EditorProps) {
                             </p>
                         ))}
                         {errors.conflicts && (
-                            <div role="alert" className="rounded bg-ply-pink px-4 py-3">
+                            <div
+                                role="alert"
+                                ref={(box) => box?.scrollIntoView({ block: 'end' })}
+                                className="rounded bg-ply-pink px-4 py-3"
+                            >
                                 <p className="font-medium">{errors.conflicts}</p>
                                 <p className="mt-1 text-sm">
                                     Di tim kecil ini kadang tidak terhindarkan. Jika Anda lanjut, keputusan ini dicatat

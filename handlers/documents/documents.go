@@ -175,6 +175,7 @@ func Index(r *web.Request) *web.Response {
 		"pages":     (matches + perPage - 1) / perPage,
 		"matches":   matches,
 		"canCreate": active.Can(access.Manage(kind.Slug)),
+		"canImport": kind.Slug == "stock_adjustment" && access.From(r).Can(access.Manage(kind.Slug)) && access.From(r).Can(access.CostView),
 	})
 }
 

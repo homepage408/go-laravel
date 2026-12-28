@@ -33,19 +33,17 @@ export default function Audit({ rows, filters, pages, matches }: Props) {
                             <li key={asText(entry.id)} className="px-4 py-3 sm:px-5">
                                 <div className="flex flex-wrap justify-between gap-x-6">
                                     <p>
-                                        <span className="font-semibold">{asText(entry.user_name) || 'Sistem'}</span>{' '}
-                                        {actionLabel(asText(entry.action)).toLowerCase()}{' '}
-                                        <span className="font-medium">{entityName(asText(entry.entity_type))}</span>{' '}
-                                        <span className="code text-muted">#{asText(entry.entity_id)}</span>
+                                        <span className="font-semibold">{entityName(asText(entry.entity_type))}</span>{' '}
+                                        <span className="code text-muted">#{asText(entry.entity_id)}</span>{' '}
+                                        {actionLabel(asText(entry.action)).toLowerCase()} oleh{' '}
+                                        <span className="font-medium">{asText(entry.user_name) || 'Sistem'}</span>
                                     </p>
                                     <p className="text-sm text-muted">{formatDateTime(asText(entry.created_at))}</p>
                                 </div>
                                 {entry.reason !== null && <p className="mt-1">Alasan: {asText(entry.reason)}</p>}
                                 {changes.length > 0 && (
                                     <details className="mt-1 text-sm">
-                                        <summary className="cursor-pointer text-carbon">
-                                            {changes.length} kolom berubah
-                                        </summary>
+                                        <summary className="cursor-pointer text-carbon">{changes.length} kolom</summary>
                                         <dl className="mt-2 space-y-1">
                                             {changes.map(([name, before, after]) => (
                                                 <div key={name} className="grid gap-x-4 sm:grid-cols-[12rem_1fr]">

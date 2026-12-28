@@ -302,7 +302,7 @@ function LineRow({ line, index, columns, overrides, onChange, onRemove }: LineRo
                         <span className="text-sm text-muted">{about(line)}</span>
                     </div>
                 )}
-                <div className="grid grid-cols-2 gap-x-3 gap-y-3 md:grid-cols-4 xl:flex xl:items-end">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-3 md:grid-cols-4 xl:grid-cols-6">
                     {fields.map((field) => (
                         <div
                             key={field.name}
@@ -310,14 +310,16 @@ function LineRow({ line, index, columns, overrides, onChange, onRemove }: LineRo
                                 field.name === 'product_id' ||
                                 field.name === 'account_id' ||
                                 field.name === 'description'
-                                    ? 'col-span-2 xl:flex-[3_1_0]'
-                                    : 'xl:max-w-48 xl:flex-[1.4_1_0]'
+                                    ? 'col-span-2 xl:col-span-3'
+                                    : field.name === 'debit' || field.name === 'credit' || field.name === 'amount'
+                                      ? 'xl:col-span-2'
+                                      : ''
                             }
                         >
                             <AnyField
                                 field={{ ...field, options: optionsFor(field, line, columns) }}
                                 value={line[field.name]}
-                                compact={false}
+                                compact
                                 onChange={(value, option) => onChange(field.name, value, option)}
                             />
                         </div>
@@ -336,7 +338,7 @@ function LineRow({ line, index, columns, overrides, onChange, onRemove }: LineRo
                             variant="quiet"
                             onClick={onRemove}
                             aria-label={`Hapus baris ${index + 1}`}
-                            className="justify-self-start xl:ml-auto"
+                            className="self-end justify-self-start"
                         >
                             Hapus
                         </Button>

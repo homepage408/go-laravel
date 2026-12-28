@@ -27,6 +27,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"SMS_SENDER":           "log",
 			"WORKFLOW_STORE":       "memory",
 		}),
+		laraveltest.FakeDisk(),
 		laraveltest.RefreshDatabase,
 	}, with...)
 

@@ -14,6 +14,7 @@ interface Props {
     pages: number;
     matches: number;
     canCreate: boolean;
+    canImport: boolean;
 }
 
 const statuses = [
@@ -33,14 +34,23 @@ const statuses = [
     'reversed',
 ];
 
-export default function DocumentsIndex({ kind, table, filters, pages, matches, canCreate }: Props) {
+export default function DocumentsIndex({ kind, table, filters, pages, matches, canCreate, canImport }: Props) {
     const { q, status, from, to, page } = filters;
     const filtered = q !== '' || status !== '' || from !== '' || to !== '';
 
     return (
         <AppLayout
             title={kind.name}
-            action={canCreate && <ButtonLink href={`${kind.href}/create`}>Buat {kind.name.toLowerCase()}</ButtonLink>}
+            action={
+                <>
+                    {canImport && (
+                        <ButtonLink variant="quiet" href="/imports/opening-stock">
+                            Impor stok awal
+                        </ButtonLink>
+                    )}
+                    {canCreate && <ButtonLink href={`${kind.href}/create`}>Buat {kind.name.toLowerCase()}</ButtonLink>}
+                </>
+            }
         >
             <Filters href={kind.href} values={{ q, status, from, to }} searchLabel="Cari nomor, pihak, atau catatan">
                 {(values, set) => (
@@ -63,14 +73,14 @@ export default function DocumentsIndex({ kind, table, filters, pages, matches, c
                             aria-label="Dari tanggal"
                             value={values.from}
                             onChange={(event) => set('from', event.target.value)}
-                            className="control w-auto"
+                            className="control w-auto flex-1 sm:flex-none"
                         />
                         <input
                             type="date"
                             aria-label="Sampai tanggal"
                             value={values.to}
                             onChange={(event) => set('to', event.target.value)}
-                            className="control w-auto"
+                            className="control w-auto flex-1 sm:flex-none"
                         />
                     </>
                 )}

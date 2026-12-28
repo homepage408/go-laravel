@@ -12,6 +12,8 @@ import (
 
 	"app/actions"
 	"app/commands"
+	"app/handlers/master"
+	"app/jobs"
 )
 
 func TestAnOrderGoesFromFormToApproval(t *testing.T) {
@@ -176,4 +178,47 @@ func TestTheDailyChecksRun(t *testing.T) {
 	// Change a balance behind the ledger's back, as a bug would.
 	d.exec(`UPDATE stock_balances SET total_value = total_value + 1 WHERE id = (SELECT MIN(id) FROM stock_balances WHERE qty_on_hand > 0)`)
 	d.Command("erp:reconcile").AssertFailed()
+}
+
+func TestALongReportIsOnlyForWhoAskedForIt(t *testing.T) {
+	t.Parallel()
+	d := newDemo(t)
+	accountant := d.id(`SELECT id FROM users WHERE email = 'accountant@demo.test'`)
+	d.exec(`INSERT INTO exports (company_id, user_id, report, format, filters, status, expires_at, created_at, updated_at)
+		VALUES (?, ?, 'general-ledger', 'xlsx', json_build_object('account_id', (SELECT id FROM chart_of_accounts WHERE company_id = ? AND code = '1102'),
+			'from', '2026-01-01', 'to', '2099-12-31'), 'queued', NOW() + interval '1 day', NOW(), NOW())`, d.company, accountant, d.company)
+	export := d.id(`SELECT id FROM exports`)
+
+	d.Attempt(jobs.ExportReport{ExportID: export})
+	d.AssertDatabaseHas("exports", db.Values{"id": export, "status": "ready"})
+	path := fmt.Sprintf("/exports/%d", export)
+	if res := d.as("accountant").Get(path); res.Status != 200 || !strings.HasPrefix(res.Body, "PK") {
+		t.Errorf("the download answers %d without a spreadsheet", res.Status)
+	}
+	d.as("auditor").Get(path).AssertNotFound()
+}
+
+func TestOpeningStockIsImportedWithItsCosts(t *testing.T) {
+	t.Parallel()
+	d := newDemo(t)
+	d.as("warehouse").Get("/imports/opening-stock").AssertForbidden()
+	d.as("finance").Get("/imports/opening-stock").AssertOK()
+
+	res := d.Get("/imports/opening-stock/template")
+	if res.Status != 200 || !strings.HasPrefix(res.Body, "PK") {
+		t.Fatalf("the template answers %d without a spreadsheet", res.Status)
+	}
+	labels := make([]string, len(master.OpeningStockFields))
+	values := map[string]string{"product_id": "KOPI-LIBERIKA", "warehouse_id": "PUSAT", "qty": "12", "unit_price": "61000"}
+	cells := make([]string, len(labels))
+	for i, field := range master.OpeningStockFields {
+		labels[i], cells[i] = field.Label, values[field.Name]
+	}
+	res = d.Upload("/imports/opening-stock", nil, webtest.File{
+		Field: "file", Name: "stok.csv", Content: []byte(strings.Join(labels, ",") + "\n" + strings.Join(cells, ",") + "\n"),
+	})
+	d.accepted(res)
+	d.accepted(d.PutJSON(res.Request.URL.Path, nil))
+	d.id(`SELECT documents.id FROM documents JOIN document_lines ON document_lines.document_id = documents.id
+		WHERE kind = 'stock_adjustment' AND qty = 12 AND unit_price = 61000`)
 }

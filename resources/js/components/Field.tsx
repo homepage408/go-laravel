@@ -8,8 +8,6 @@ interface FieldProps {
     error?: string;
     hint?: string;
     required?: boolean;
-    /** Hides the label where a table header already says the same. */
-    compact?: boolean;
 }
 
 interface ControlProps {
@@ -23,7 +21,6 @@ export function Field({
     error,
     hint,
     required,
-    compact,
     children,
 }: FieldProps & { children: (control: ControlProps) => ReactNode }) {
     const id = useId();
@@ -31,7 +28,7 @@ export function Field({
 
     return (
         <div className="min-w-0">
-            <label htmlFor={id} className={`mb-1.5 block text-sm font-medium text-ink ${compact ? 'xl:sr-only' : ''}`}>
+            <label htmlFor={id} className={`mb-1.5 block text-sm font-medium text-ink `}>
                 {label}
                 {required === false && <span className="font-normal text-muted"> (opsional)</span>}
             </label>
@@ -99,6 +96,7 @@ interface AnyFieldProps {
     value: unknown;
     onChange: (value: unknown, option?: Option | null) => void;
     error?: string;
+    /** Leaves out the currency and the word "opsional", where many inputs sit together. */
     compact?: boolean;
 }
 
@@ -131,7 +129,6 @@ export function AnyField({ field, value, onChange, error, compact }: AnyFieldPro
             hint={field.hint}
             error={error}
             required={field.required || compact ? undefined : false}
-            compact={compact}
         >
             {(control) => {
                 switch (field.type) {

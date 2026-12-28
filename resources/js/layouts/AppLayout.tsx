@@ -71,7 +71,7 @@ export default function AppLayout({ title, parent, action, children }: Props) {
                                 {parent.label}
                             </Link>
                         )}
-                        <h1 tabIndex={-1} className="heading text-3xl break-words">
+                        <h1 tabIndex={-1} className="heading text-[clamp(1.5rem,7vw,1.875rem)] break-words">
                             {title}
                         </h1>
                     </div>
@@ -137,7 +137,7 @@ function MenuLink({ label, href, active }: { label: string; href: string; active
                 href={href}
                 viewTransition
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-9 items-center px-3 -outline-offset-2 transition-colors duration-120 pointer-coarse:min-h-11 ${
+                className={`relative flex min-h-9 items-center px-3 py-1.5 leading-tight -outline-offset-2 transition-colors duration-120 pointer-coarse:min-h-11 ${
                     active ? 'font-semibold text-carbon' : 'text-muted hover:text-ink'
                 }`}
             >

@@ -58,6 +58,7 @@ func (*CreateUser) Run(ctx context.Context, c *console.Console) error {
 	}
 
 	c.Success("User created.")
+	c.Infof("They can't open anything yet. Give them a role: user:grant %s super-admin", email)
 
 	return nil
 }
@@ -72,8 +73,8 @@ func validEmail(email string) error {
 }
 
 func validPassword(password string) error {
-	if utf8.RuneCountInString(password) < 8 {
-		return errors.New("Use at least 8 characters.")
+	if utf8.RuneCountInString(password) < 12 {
+		return errors.New("Use at least 12 characters.")
 	}
 
 	return nil

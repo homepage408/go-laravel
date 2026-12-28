@@ -20,7 +20,8 @@ const monthOnly = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numer
 
 export const formatQty = (value: string) => quantity.format(decimal(value));
 export const formatMoney = (value: string) => money.format(decimal(value));
-export const formatIDR = (value: string) => `Rp${formatMoney(value)}`;
+export const formatIDR = (value: string) =>
+    value.startsWith('-') ? `-Rp${formatMoney(value.slice(1))}` : `Rp${formatMoney(value)}`;
 export const formatDate = (value: string) => dateOnly.format(new Date(value));
 export const formatDateTime = (value: string) => dateTime.format(new Date(value));
 export const formatMonth = (value: string) => monthOnly.format(new Date(`${value}-01`));

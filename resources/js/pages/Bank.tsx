@@ -183,7 +183,7 @@ const sameAmount = (a: Row, b?: Row) => b !== undefined && Number(a.amount) === 
 
 function Line({ row }: { row: Row }) {
     return (
-        <span className="flex items-baseline justify-between gap-4">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-4">
             <span className="min-w-0">
                 <span className="block break-words">{asText(row.description)}</span>
                 <span className="text-sm text-muted">

@@ -66,6 +66,7 @@ export default function ReportShow({ report, fields, params, ready, table, notes
                         <div key={field.name} className={field.type === 'select' ? 'w-full sm:w-64' : 'w-40'}>
                             <AnyField
                                 field={{ ...field, hint: undefined }}
+                                compact
                                 value={values[field.name]}
                                 onChange={(value) => setValues((current) => ({ ...current, [field.name]: value }))}
                             />
