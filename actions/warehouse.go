@@ -227,7 +227,7 @@ func prepareTransferReceipt(ctx context.Context, doc *models.Document, lines []m
 		source, before := shipped[*line.SourceLineID], received[*line.SourceLineID]
 		left := source.BaseQty.Sub(before.Qty)
 		if line.BaseQty.Cmp(left) > 0 {
-			return problem("lines", "Jumlah %s melebihi yang masih di perjalanan. Sisanya %s.", nameOf(ctx, *line), trim(left.Div(line.Factor, 4)))
+			return problem("lines", "Jumlah %s melebihi yang masih di perjalanan. Sisanya %s.", nameOf(ctx, *line), written(left.Div(line.Factor, 4)))
 		}
 		line.CostValue = share(source.CostValue, source.CostValue.Sub(before.Value), line.BaseQty, left, source.BaseQty)
 		doc.Total = doc.Total.Add(line.CostValue)

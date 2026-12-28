@@ -78,7 +78,7 @@ func overDiscount(ctx context.Context, _ *models.Document, lines []models.Docume
 	limit := access.From(ctx).Company.MaxDiscountPercent
 	for _, line := range lines {
 		if line.DiscountPercent.Cmp(limit) > 0 {
-			return []string{fmt.Sprintf("diskon melebihi batas %s%%", trim(limit))}, nil
+			return []string{fmt.Sprintf("diskon melebihi batas %s%%", written(limit))}, nil
 		}
 	}
 
@@ -92,7 +92,7 @@ func holdSalesOrder(ctx context.Context, doc *models.Document, lines []models.Do
 	}
 
 	// Two orders of one customer are checked one after the other...
-	customer, err := model.Query[models.Customer]().WhereEq("id", *doc.CustomerID).LockForUpdate().First(ctx)
+	customer, err := model.Query[models.Customer]().WhereEq("id", *doc.CustomerID).LockForNoKeyUpdate().First(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -249,7 +249,7 @@ func prepareInvoice(ctx context.Context, doc *models.Document, lines []models.Do
 			}
 			left := use.uninvoiced(deliveries[*line.SourceLineID])
 			if line.BaseQty.Cmp(left) > 0 {
-				return problem("lines", "Jumlah %s melebihi yang dikirim dan belum difakturkan. Sisanya %s.", nameOf(ctx, *line), trim(left.Div(line.Factor, 4)))
+				return problem("lines", "Jumlah %s melebihi yang dikirim dan belum difakturkan. Sisanya %s.", nameOf(ctx, *line), written(left.Div(line.Factor, 4)))
 			}
 		}
 		if err := needsQty(line, i); err != nil {
@@ -340,7 +340,7 @@ func prepareSalesReturn(ctx context.Context, doc *models.Document, lines []model
 		qtyLeft := delivery.BaseQty.Sub(before.Qty).Sub(after.Qty)
 		valueLeft := delivery.CostValue.Sub(before.Value).Sub(after.Value)
 		if line.BaseQty.Cmp(qtyLeft) > 0 {
-			return problem("lines", "Jumlah retur %s melebihi yang dikirim. Sisanya %s.", nameOf(ctx, *line), trim(qtyLeft.Div(line.Factor, 4)))
+			return problem("lines", "Jumlah retur %s melebihi yang dikirim. Sisanya %s.", nameOf(ctx, *line), written(qtyLeft.Div(line.Factor, 4)))
 		}
 		line.CostValue = share(delivery.CostValue, valueLeft, line.BaseQty, qtyLeft, delivery.BaseQty)
 		line.Amount, line.TaxAmount, line.TaxBase, line.TargetID = numeric.Decimal{}, numeric.Decimal{}, numeric.Decimal{}, nil
@@ -353,7 +353,7 @@ func prepareSalesReturn(ctx context.Context, doc *models.Document, lines []model
 		invoiced := use.invoiced[delivery.ID]
 		left := invoiced.Qty.Sub(after.Qty)
 		if line.BaseQty.Cmp(left) > 0 {
-			return problem("lines", "Pisahkan retur %s: %s belum difakturkan dan %s sudah difakturkan.", nameOf(ctx, *line), trim(uninvoiced), trim(left))
+			return problem("lines", "Pisahkan retur %s: %s belum difakturkan dan %s sudah difakturkan.", nameOf(ctx, *line), written(uninvoiced), written(left))
 		}
 		line.Amount = share(invoiced.Amount, invoiced.Amount.Sub(after.Amount), line.BaseQty, left, invoiced.Qty)
 		line.TaxAmount = share(invoiced.Tax, invoiced.Tax.Sub(after.Tax), line.BaseQty, left, invoiced.Qty).Round(0)

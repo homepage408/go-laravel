@@ -150,7 +150,7 @@ func prepareManualJournal(ctx context.Context, doc *models.Document, lines []mod
 		credit = credit.Add(line.Credit)
 	}
 	if !debit.Equal(credit) {
-		return problem("lines", "Debit dan kredit belum sama. Selisihnya %s.", trim(debit.Sub(credit).Abs()))
+		return problem("lines", "Debit dan kredit belum sama. Selisihnya %s.", written(debit.Sub(credit).Abs()))
 	}
 	doc.Subtotal, doc.Total = debit, debit
 
@@ -219,7 +219,7 @@ func targetsOf(ctx context.Context, doc *models.Document, lines []models.Documen
 	for i, line := range lines {
 		target := targets[*line.TargetID]
 		if line.Amount.Sign() <= 0 || line.Amount.Cmp(target.Open()) > 0 || (target.Status != "posted" && target.Status != "partial") {
-			return nil, problem("lines", "Jumlah untuk %s harus antara 0 dan sisanya, %s.", NumberOf(*target), trim(target.Open()))
+			return nil, problem("lines", "Jumlah untuk %s harus antara 0 dan sisanya, %s.", NumberOf(*target), written(target.Open()))
 		}
 		if line.Withheld.Sign() < 0 || line.Withheld.Cmp(line.Amount) > 0 {
 			return nil, problem("lines", "Potongan PPh di baris %d melebihi jumlahnya.", i+1)
@@ -268,7 +268,7 @@ func prepareSettlement(ctx context.Context, doc *models.Document, lines []models
 	case doc.Total.IsZero() && len(lines) == 0:
 		return problem("total", "Isi jumlah uang, atau pilih tagihan yang dibayar.")
 	case advance.Sign() < 0:
-		return problem("total", "Jumlah uang kurang dari yang dialokasikan (%s).", trim(doc.Subtotal))
+		return problem("total", "Jumlah uang kurang dari yang dialokasikan (%s).", written(doc.Subtotal))
 	case advance.Sign() > 0 && doc.AdvanceTaxCodeID != nil && access.From(ctx).Company.IsTaxable:
 		rate, err := rateOn(ctx, *doc.AdvanceTaxCodeID, "vat", doc.DocDate)
 		if err != nil {
@@ -385,7 +385,7 @@ func prepareAdvance(ctx context.Context, doc *models.Document, lines []models.Do
 	}
 	doc.Subtotal = doc.Total
 	if doc.Total.Cmp(source.Open()) > 0 {
-		return problem("lines", "Sisa uang muka %s hanya %s.", NumberOf(*source), trim(source.Open()))
+		return problem("lines", "Sisa uang muka %s hanya %s.", NumberOf(*source), written(source.Open()))
 	}
 
 	// The invoice already carries the full VAT, so the VAT of the advance comes back proportionally...

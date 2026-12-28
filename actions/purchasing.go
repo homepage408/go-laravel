@@ -103,7 +103,7 @@ func preparePurchaseOrder(ctx context.Context, doc *models.Document, lines []mod
 	}
 	for i, line := range lines {
 		if line.BaseQty.Cmp(received[line.ID].Qty) < 0 {
-			return problem("lines", "Jumlah di baris %d tidak boleh kurang dari yang sudah diterima (%s).", i+1, trim(received[line.ID].Qty))
+			return problem("lines", "Jumlah di baris %d tidak boleh kurang dari yang sudah diterima (%s).", i+1, written(received[line.ID].Qty))
 		}
 	}
 
@@ -127,7 +127,7 @@ func withinSource(ctx context.Context, lines []models.DocumentLine, kind, verb s
 		}
 		left := sources[*line.SourceLineID].BaseQty.Sub(used[*line.SourceLineID].Qty)
 		if line.BaseQty.Cmp(left) > 0 {
-			return problem("lines", "Jumlah di baris %d melebihi sisa yang %s. Sisanya %s.", i+1, verb, trim(left.Div(line.Factor, 4)))
+			return problem("lines", "Jumlah di baris %d melebihi sisa yang %s. Sisanya %s.", i+1, verb, written(left.Div(line.Factor, 4)))
 		}
 	}
 
@@ -188,7 +188,7 @@ func prepareGoodsReceipt(ctx context.Context, doc *models.Document, lines []mode
 		before := received[*line.SourceLineID]
 		limit := ordered.BaseQty.Mul(hundred.Add(company.OverReceiptPercent)).Div(hundred, 4)
 		if left := limit.Sub(before.Qty); line.BaseQty.Cmp(left) > 0 {
-			return problem("lines", "Jumlah %s melebihi pesanan. Yang masih bisa diterima %s.", nameOf(ctx, *line), trim(left.Div(line.Factor, 4)))
+			return problem("lines", "Jumlah %s melebihi pesanan. Yang masih bisa diterima %s.", nameOf(ctx, *line), written(left.Div(line.Factor, 4)))
 		}
 		if err := price(ctx, doc, line, true); err != nil {
 			return err
@@ -302,7 +302,7 @@ func prepareVendorBill(ctx context.Context, doc *models.Document, lines []models
 		receipt := receipts[*line.SourceLineID]
 		qty, value := use.unbilled(receipt)
 		if line.BaseQty.Cmp(qty) > 0 {
-			return problem("lines", "Jumlah %s melebihi barang yang diterima dan belum ditagih. Sisanya %s.", nameOf(ctx, *line), trim(qty.Div(line.Factor, 4)))
+			return problem("lines", "Jumlah %s melebihi barang yang diterima dan belum ditagih. Sisanya %s.", nameOf(ctx, *line), written(qty.Div(line.Factor, 4)))
 		}
 		line.CostValue = share(receipt.CostValue, value, line.BaseQty, qty, receipt.BaseQty)
 		if err := price(ctx, doc, line, true); err != nil {
@@ -402,10 +402,10 @@ func preparePurchaseReturn(ctx context.Context, doc *models.Document, lines []mo
 		left := billed.Qty.Sub(returned.Qty)
 		if line.BaseQty.Cmp(left) > 0 {
 			if unbilled.Sign() > 0 && left.Sign() > 0 {
-				return problem("lines", "Pisahkan retur %s: %s belum ditagih dan %s sudah ditagih.", nameOf(ctx, *line), trim(unbilled), trim(left))
+				return problem("lines", "Pisahkan retur %s: %s belum ditagih dan %s sudah ditagih.", nameOf(ctx, *line), written(unbilled), written(left))
 			}
 
-			return problem("lines", "Jumlah retur %s melebihi yang diterima. Sisanya %s.", nameOf(ctx, *line), trim(largest(unbilled, left).Div(line.Factor, 4)))
+			return problem("lines", "Jumlah retur %s melebihi yang diterima. Sisanya %s.", nameOf(ctx, *line), written(largest(unbilled, left).Div(line.Factor, 4)))
 		}
 		line.Amount = share(billed.Amount, billed.Amount.Sub(returned.Amount), line.BaseQty, left, billed.Qty)
 		line.TaxAmount = share(billed.Tax, billed.Tax.Sub(returned.Tax), line.BaseQty, left, billed.Qty).Round(0)

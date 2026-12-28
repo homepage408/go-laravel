@@ -503,7 +503,8 @@ func LockDocument(ctx context.Context, kind string, id int64) (*models.Document,
 	if kind != "" {
 		query = query.WhereEq("kind", kind)
 	}
-	doc, err := query.LockForUpdate().First(ctx)
+	// Saving a line locks the keys of the documents it refers to, so a stronger lock here would deadlock two of them.
+	doc, err := query.LockForNoKeyUpdate().First(ctx)
 
 	return &doc, err
 }
@@ -578,7 +579,7 @@ func lockSources(ctx context.Context, lines []models.DocumentLine) (map[int64]mo
 	}
 
 	if _, err := db.Select[int64](ctx, `
-		SELECT id FROM documents WHERE id IN (SELECT document_id FROM document_lines WHERE id IN (?)) ORDER BY id FOR UPDATE
+		SELECT id FROM documents WHERE id IN (SELECT document_id FROM document_lines WHERE id IN (?)) ORDER BY id FOR NO KEY UPDATE
 	`, db.In(ids)); err != nil {
 		return nil, err
 	}

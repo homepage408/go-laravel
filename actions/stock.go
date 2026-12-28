@@ -146,7 +146,7 @@ func notEnoughStock(ctx context.Context, productID int64, available numeric.Deci
 		return err
 	}
 
-	return problem("document", "Stok %s tidak cukup. Yang tersedia hanya %s.", product.Name, trim(available))
+	return problem("document", "Stok %s tidak cukup. Yang tersedia hanya %s.", product.Name, written(available))
 }
 
 func trim(qty numeric.Decimal) string {

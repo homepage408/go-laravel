@@ -3,6 +3,10 @@ package actions
 import (
 	"errors"
 	"fmt"
+
+	"go.laravel.com/numeric"
+
+	"app/table"
 )
 
 // Problem is a mistake the user can fix. Field names the input it belongs to.
@@ -23,3 +27,6 @@ func problem(field, format string, args ...any) error {
 func AsProblem(err error) (*Problem, bool) {
 	return errors.AsType[*Problem](err)
 }
+
+// written shows a number in a message the way it is written in Indonesia.
+func written(value numeric.Decimal) string { return table.Format(table.Qty, value) }
